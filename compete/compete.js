@@ -18,11 +18,12 @@ function settleStageOf(requested, ready, replaceable) {
   if (ready) return "lock";
   return replaceable ? "rearm" : "waiting";
 }
-function settleButtonCopy(stage) {
+function settleButtonCopy(stage, round) {
+  const r = round != null ? " #" + round : "";
   switch (stage) {
-    case "arm":     return { text: "Step 1 of 2: Request the draw", disabled: false };
+    case "arm":     return { text: "Request the draw · 1 of 2", disabled: false };
     case "waiting": return { text: "Draw requested. Waiting for Chainlink…", disabled: true };
-    case "lock":    return { text: "Step 2 of 2: Lock this segment and start the next", disabled: false };
+    case "lock":    return { text: "Advance round" + r + " · 2 of 2", disabled: false };
     case "rearm":   return { text: "Draw stalled: request it again", disabled: false };
     default:        return { text: "Settle & start next segment", disabled: false };
   }
@@ -35,10 +36,11 @@ function settleBusyCopy(stage) {
     default:      return "Settling…";
   }
 }
-function settleDoneCopy(stageAfter, advanced) {
+function settleDoneCopy(stageAfter, advanced, round) {
+  const r = round != null ? " #" + round : "";
   if (advanced) return "Settled ✓ — next segment live";
-  if (stageAfter === "lock") return "Draw is ready ✓ — press again to lock this segment";
-  if (stageAfter === "waiting" || stageAfter === "rearm") return "Draw requested ✓ — press again in a minute to lock this segment";
+  if (stageAfter === "lock") return "Draw is ready ✓ — now Advance round" + r;
+  if (stageAfter === "waiting" || stageAfter === "rearm") return "Draw requested ✓ — Advance round" + r + " unlocks in about a minute";
   return "Sent ✓ — refreshing…";
 }
 // </settle-stage>
@@ -1478,8 +1480,6 @@ function renderAdvancePreview() {
   if (countEl) countEl.textContent = advanceCount;
 
   const submitBtn = document.getElementById("advance-submit-btn");
-  const noteEl = document.getElementById("advance-settle-note");
-  if (noteEl) noteEl.hidden = !advanceInSettlement;
   if (submitBtn) {
     // Game semantics: the 59:45–60:00 intermission belongs to calculations.
     // USER nudges are deactivated during it. The button holds disabled for
@@ -1494,7 +1494,7 @@ function renderAdvancePreview() {
         submitBtn.disabled = true;
       } else {
         // Label by step: request the draw, wait for it, then lock.
-        const c = settleButtonCopy(settleStage);
+        const c = settleButtonCopy(settleStage, currentRoundNum);
         submitBtn.textContent = c.text;
         submitBtn.disabled = c.disabled;
       }
@@ -1636,10 +1636,13 @@ function advanceRevertSelector(err) {
 // report "already settled" instead of an error.
 async function refreshSettleStage(round, segment) {
   try {
-    const prize = contractRO(ADDRESSES.TimbPrize, PRIZE_SETTLE_ABI);
+    // Fresh contracts on purpose: contractRO() caches ONE contract per address and ignores
+    // the ABI it is given, so for the prize it would return the poll's contract, which has
+    // neither entropy() nor saltFor().
+    const prize = new ethers.Contract(ADDRESSES.TimbPrize, PRIZE_SETTLE_ABI, readProv());
     if (!_entropyAddr) _entropyAddr = await prize.entropy();
     const salt = await prize.saltFor(round, segment);
-    const ent = contractRO(_entropyAddr, ENTROPY_STATE_ABI);
+    const ent = new ethers.Contract(_entropyAddr, ENTROPY_STATE_ABI, readProv());
     const requested = await ent.isRequested(salt);
     const ready = requested ? await ent.isReady(salt) : false;
     const replaceable = (requested && !ready) ? await ent.replaceable(salt).catch(() => false) : false;
@@ -1667,7 +1670,7 @@ async function handleSettleNow() {
     // The first press only ARMS the segment (requests the draw). Claim "settled"
     // only if the round or segment actually moved.
     const advanced = currentRoundNum !== before.round || currentSegmentNum !== before.segment;
-    if (btn) btn.textContent = settleDoneCopy(settleStage, advanced);
+    if (btn) btn.textContent = settleDoneCopy(settleStage, advanced, currentRoundNum);
     setTimeout(() => { if (btn) { btn.disabled = false; renderAdvancePreview(); } }, advanced ? 1500 : 4000);
   } catch (err) {
     await pollRoundState();
