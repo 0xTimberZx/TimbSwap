@@ -8,6 +8,53 @@ const TIMBPRIZE_ABI = [
   "function gameStarted() external view returns (bool)"
 ];
 
+// Settling a segment takes TWO transactions: the first ARMS it (requests the Chainlink
+// draw), the second LOCKS it once the random word has landed. These helpers tell the
+// button which step it is on, so it never claims "settled" after only the first one.
+// (Pure functions: scripts/compete-settle-stage.test.js runs them in node.)
+// <settle-stage>
+function settleStageOf(requested, ready, replaceable) {
+  if (!requested) return "arm";
+  if (ready) return "lock";
+  return replaceable ? "rearm" : "waiting";
+}
+function settleButtonCopy(stage) {
+  switch (stage) {
+    case "arm":     return { text: "Step 1 of 2: Request the draw", disabled: false };
+    case "waiting": return { text: "Draw requested. Waiting for Chainlink…", disabled: true };
+    case "lock":    return { text: "Step 2 of 2: Lock this segment and start the next", disabled: false };
+    case "rearm":   return { text: "Draw stalled: request it again", disabled: false };
+    default:        return { text: "Settle & start next segment", disabled: false };
+  }
+}
+function settleBusyCopy(stage) {
+  switch (stage) {
+    case "arm":   return "Requesting the draw…";
+    case "lock":  return "Locking…";
+    case "rearm": return "Re-requesting the draw…";
+    default:      return "Settling…";
+  }
+}
+function settleDoneCopy(stageAfter, advanced) {
+  if (advanced) return "Settled ✓ — next segment live";
+  if (stageAfter === "lock") return "Draw is ready ✓ — press again to lock this segment";
+  if (stageAfter === "waiting" || stageAfter === "rearm") return "Draw requested ✓ — press again in a minute to lock this segment";
+  return "Sent ✓ — refreshing…";
+}
+// </settle-stage>
+
+const PRIZE_SETTLE_ABI = [
+  "function settleSegment() external",
+  "function rearmSegment() external",
+  "function saltFor(uint256 round, uint256 segment) pure returns (bytes32)",
+  "function entropy() view returns (address)"
+];
+const ENTROPY_STATE_ABI = [
+  "function isRequested(bytes32 salt) view returns (bool)",
+  "function isReady(bytes32 salt) view returns (bool)",
+  "function replaceable(bytes32 salt) view returns (bool)"
+];
+
 // GameRegistry v2 — ticket model. Every entry is a Ticket with an id;
 // replacement mints a new ticket and the senior one becomes Conceded,
 // tethered beneath the replacement via supersedes/supersededBy links.
@@ -80,6 +127,9 @@ let swapNudgeWeightVal = null; // router.swapNudgeWeight(), read once
 let activeSegCounter   = null; // BigNumber — that segment's current counter
 let advanceCount       = 1;    // chosen batch size for the Advance panel
 let advanceInSettlement = false; // on-chain settlement window blocks nudges
+let settleStage = "unknown";     // arm | waiting | lock | rearm | unknown (see settleStageOf)
+let currentSegmentNum = null;    // segment number from the last poll
+let _entropyAddr = null;         // the prize's VRF entropy contract, read once
 // True when the wallet already has a Pending/Active entry for the next play
 // round. The contract allows only one entry per round, so a second submit
 // reverts (UNPREDICTABLE_GAS_LIMIT) — we route to replaceEntry instead.
@@ -297,6 +347,7 @@ async function pollRoundState() {
 
     const s = await prize.getRoundState();
     currentRoundNum = s.round.toNumber();
+    currentSegmentNum = s.segment.toNumber();
 
     // Game-state transition telemetry. Today's stagnation incident was
     // invisible in the DebugHub export (only sessions + RPC noise), so
@@ -450,6 +501,8 @@ async function pollRoundState() {
       freeNudgesLeft = null;
     }
 
+    // In the settlement window, read which of the two settle steps is due.
+    if (s.inSettlement) await refreshSettleStage(s.round, s.segment); else settleStage = "unknown";
     updateAdvancePanel(!!s.inSettlement);
     roundInSettlement = !!s.inSettlement;
     updateSteerCard();
@@ -1425,6 +1478,8 @@ function renderAdvancePreview() {
   if (countEl) countEl.textContent = advanceCount;
 
   const submitBtn = document.getElementById("advance-submit-btn");
+  const noteEl = document.getElementById("advance-settle-note");
+  if (noteEl) noteEl.hidden = !advanceInSettlement;
   if (submitBtn) {
     // Game semantics: the 59:45–60:00 intermission belongs to calculations.
     // USER nudges are deactivated during it. The button holds disabled for
@@ -1434,10 +1489,15 @@ function renderAdvancePreview() {
     // the keeper cron.
     if (advanceInSettlement) {
       const holding = Date.now() - settlementSeenAt < SETTLE_BTN_HOLD_MS;
-      submitBtn.textContent = holding
-        ? "Intermission — calculating…"
-        : "Settle & start next segment";
-      submitBtn.disabled = holding;
+      if (holding) {
+        submitBtn.textContent = "Intermission — calculating…";
+        submitBtn.disabled = true;
+      } else {
+        // Label by step: request the draw, wait for it, then lock.
+        const c = settleButtonCopy(settleStage);
+        submitBtn.textContent = c.text;
+        submitBtn.disabled = c.disabled;
+      }
     } else if (freeNudgesLeft === 0) {
       // Free (gas-only) allowance spent this segment — the paid path (a swap)
       // still moves the meter, and it's worth more per action.
@@ -1574,20 +1634,41 @@ function advanceRevertSelector(err) {
 // player can land the settle and start the next segment. If the keeper
 // (or another player) wins the race, the estimate reverts — re-poll and
 // report "already settled" instead of an error.
-const PRIZE_SETTLE_ABI = ["function settleSegment() external"];
+async function refreshSettleStage(round, segment) {
+  try {
+    const prize = contractRO(ADDRESSES.TimbPrize, PRIZE_SETTLE_ABI);
+    if (!_entropyAddr) _entropyAddr = await prize.entropy();
+    const salt = await prize.saltFor(round, segment);
+    const ent = contractRO(_entropyAddr, ENTROPY_STATE_ABI);
+    const requested = await ent.isRequested(salt);
+    const ready = requested ? await ent.isReady(salt) : false;
+    const replaceable = (requested && !ready) ? await ent.replaceable(salt).catch(() => false) : false;
+    settleStage = settleStageOf(requested, ready, replaceable);
+  } catch {
+    settleStage = "unknown"; // read failed: the button falls back to its generic label
+  }
+}
 
 async function handleSettleNow() {
   const btn = document.getElementById("advance-submit-btn");
+  const stageNow = settleStage;
+  const before = { round: currentRoundNum, segment: currentSegmentNum };
   try {
-    if (btn) { btn.disabled = true; btn.textContent = "Settling…"; }
+    if (btn) { btn.disabled = true; btn.textContent = settleBusyCopy(stageNow); }
     DebugHub.logCheckpoint("Prize:Settle Requested", "pass");
     const prize = await writeContract(ADDRESSES.TimbPrize, PRIZE_SETTLE_ABI);
     const gas = await getGasParams(); const nonce = await getPendingNonce();
-    await confirmTx(await prize.settleSegment({ ...gas, nonce }));
+    const tx = stageNow === "rearm"
+      ? await prize.rearmSegment({ ...gas, nonce })
+      : await prize.settleSegment({ ...gas, nonce });
+    await confirmTx(tx);
     DebugHub.logCheckpoint("Prize:Settle Confirmed", "pass");
-    if (btn) btn.textContent = "Settled ✓ — next segment live";
-    await pollRoundState();
-    setTimeout(() => { if (btn) { btn.disabled = false; renderAdvancePreview(); } }, 1500);
+    await pollRoundState(); // refreshes round, segment and the settle step
+    // The first press only ARMS the segment (requests the draw). Claim "settled"
+    // only if the round or segment actually moved.
+    const advanced = currentRoundNum !== before.round || currentSegmentNum !== before.segment;
+    if (btn) btn.textContent = settleDoneCopy(settleStage, advanced);
+    setTimeout(() => { if (btn) { btn.disabled = false; renderAdvancePreview(); } }, advanced ? 1500 : 4000);
   } catch (err) {
     await pollRoundState();
     if (!advanceInSettlement) {
