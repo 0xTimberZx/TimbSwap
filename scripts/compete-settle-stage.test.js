@@ -27,9 +27,10 @@ eq("requested, waiting -> waiting", settleStageOf(true, false, false), "waiting"
 eq("requested, stalled -> rearm", settleStageOf(true, false, true), "rearm");
 
 // button copy names the step and disables only while waiting
-eq("arm label", settleButtonCopy("arm"), { text: "Step 1 of 2: Request the draw", disabled: false });
-eq("waiting label disabled", settleButtonCopy("waiting").disabled, true);
-eq("lock label", settleButtonCopy("lock").text, "Step 2 of 2: Lock this segment and start the next");
+eq("arm label", settleButtonCopy("arm", 90), { text: "Request the draw · 1 of 2", disabled: false });
+eq("waiting label disabled", settleButtonCopy("waiting", 90).disabled, true);
+eq("lock label names the round", settleButtonCopy("lock", 90).text, "Advance round #90 · 2 of 2");
+eq("lock label without a round", settleButtonCopy("lock").text, "Advance round · 2 of 2");
 eq("rearm enabled", settleButtonCopy("rearm").disabled, false);
 eq("unknown falls back", settleButtonCopy("unknown").text, "Settle & start next segment");
 eq("unknown enabled", settleButtonCopy("unknown").disabled, false);
@@ -40,11 +41,11 @@ eq("busy lock", settleBusyCopy("lock"), "Locking…");
 eq("busy default", settleBusyCopy("unknown"), "Settling…");
 
 // done copy: only "advanced" may say settled
-eq("advanced -> settled", settleDoneCopy("arm", true), "Settled ✓ — next segment live");
-eq("armed only -> not settled", settleDoneCopy("waiting", false).includes("Settled"), false);
-eq("armed only says press again", settleDoneCopy("waiting", false).includes("press again"), true);
-eq("draw instantly ready says press again", settleDoneCopy("lock", false).includes("press again"), true);
-eq("rearmed says press again", settleDoneCopy("rearm", false).includes("press again"), true);
+eq("advanced -> settled", settleDoneCopy("arm", true, 90), "Settled ✓ — next segment live");
+eq("armed only -> not settled", settleDoneCopy("waiting", false, 90).includes("Settled"), false);
+eq("armed only names the next press", settleDoneCopy("waiting", false, 90), "Draw requested ✓ — Advance round #90 unlocks in about a minute");
+eq("draw instantly ready says advance", settleDoneCopy("lock", false, 90), "Draw is ready ✓ — now Advance round #90");
+eq("rearmed names the next press", settleDoneCopy("rearm", false, 90).includes("Advance round #90"), true);
 eq("unknown not settled", settleDoneCopy("unknown", false).includes("Settled"), false);
 
 // the misleading literal lives in exactly one place (inside settleDoneCopy)
@@ -53,6 +54,10 @@ eq("'next segment live' appears once", (src.match(/next segment live/g) || []).l
 const h = src.slice(src.indexOf("async function handleSettleNow"), src.indexOf("async function handleAdvance"));
 eq("handler uses settleDoneCopy", h.includes("settleDoneCopy("), true);
 eq("handler has no literal Settled label before the race branch", /btn\.textContent = "Settled/.test(h), false);
+
+// regression guards for the two bugs found after the first release
+eq("reads use fresh contracts, not the ABI-ignoring contractRO cache", /refreshSettleStage[\s\S]*?new ethers\.Contract\(ADDRESSES\.TimbPrize, PRIZE_SETTLE_ABI/.test(src), true);
+eq("no leftover note element", /advance-settle-note/.test(src), false);
 
 console.log(fail ? `${fail} failed, ${pass} passed` : `compete settle-stage: ${pass} passed, 0 failed`);
 process.exit(fail ? 1 : 0);
