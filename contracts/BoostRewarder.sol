@@ -5,6 +5,7 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/utils/math/Math.sol";
 
 /// @dev The two TimbBoostFarm views sync() reads (TS-074).
 interface IBoostFarmView {
@@ -159,7 +160,13 @@ contract BoostRewarder is Ownable, ReentrancyGuard {
                 // carried into the next update instead of lost.
                 uint256 accrued     = elapsed * rewardRatePerSecond + accrualCarry;
                 uint256 inc         = accrued * 1e18 / totalShares;
-                uint256 distributed = inc * totalShares / 1e18;
+                // TS-076: round owed UP. Stakers claim floor(shares * acc / 1e18)
+                // over the summed accumulator, and floor(a) + floor(b) < floor(a + b),
+                // so a floored owed total could fall a wei below what stakers can
+                // claim and freeze the last claim after retire + recover. Rounding up
+                // keeps sum(claimable) <= totalOwed. Still <= accrued, because
+                // inc * totalShares <= accrued * 1e18.
+                uint256 distributed = Math.ceilDiv(inc * totalShares, 1e18);
                 accRewardPerShare += inc;
                 totalOwed         += distributed;
                 accrualCarry       = accrued - distributed;
