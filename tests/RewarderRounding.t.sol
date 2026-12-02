@@ -11,7 +11,7 @@ contract RoundingToken is ERC20 {
     function mint(address to, uint256 a) external { _mint(to, a); }
 }
 
-/// TS-076: the TS-075 fix owed only floor(inc * totalShares / 1e18) per update
+/// TS-078: the TS-075 fix owed only floor(inc * totalShares / 1e18) per update
 /// while each staker's claim is floor(shares * accRewardPerShare / 1e18) over
 /// the summed accumulator. floor(a) + floor(b) < floor(a + b), so after two
 /// updates a staker's claimable reward could exceed totalOwed by a wei. Once
@@ -68,14 +68,14 @@ contract RewarderRoundingTest is Test {
     }
 
     /// What the staker can claim never exceeds what the contract owes.
-    function test_TS076_ClaimableNeverExceedsOwed() public {
+    function test_TS078_ClaimableNeverExceedsOwed() public {
         _twoUpdates();
         assertLe(rewarder.pendingReward(0, alice), rewarder.totalOwed(), "claimable <= owed");
     }
 
     /// The reported flow: retire, the owner recovers everything unowed, then
     /// the last staker must still be able to claim.
-    function test_TS076_LastStakerClaimsAfterRetireAndRecover() public {
+    function test_TS078_LastStakerClaimsAfterRetireAndRecover() public {
         _twoUpdates();
         rewarder.retire();
         uint256 recoverable = reward.balanceOf(address(rewarder)) - rewarder.totalOwed();
@@ -90,7 +90,7 @@ contract RewarderRoundingTest is Test {
 
     /// Many small updates and several stakers: owed always covers the sum of
     /// claimable rewards, and the final staker can still claim after recovery.
-    function test_TS076_ManyUpdatesManyStakers() public {
+    function test_TS078_ManyUpdatesManyStakers() public {
         _stake(bob, 0.3e18 + 7);
         uint256 t = block.timestamp;
         for (uint256 i = 0; i < 40; i++) {

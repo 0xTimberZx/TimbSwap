@@ -160,7 +160,7 @@ contract BoostRewarder is Ownable, ReentrancyGuard {
                 // carried into the next update instead of lost.
                 uint256 accrued     = elapsed * rewardRatePerSecond + accrualCarry;
                 uint256 inc         = accrued * 1e18 / totalShares;
-                // TS-076: round owed UP. Stakers claim floor(shares * acc / 1e18)
+                // TS-078: round owed UP. Stakers claim floor(shares * acc / 1e18)
                 // over the summed accumulator, and floor(a) + floor(b) < floor(a + b),
                 // so a floored owed total could fall a wei below what stakers can
                 // claim and freeze the last claim after retire + recover. Rounding up
