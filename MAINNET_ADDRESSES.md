@@ -5,6 +5,12 @@ Canonical record of deployed mainnet contracts. Two-phase deploy: **Phase 1
 game + incentive layer, attached to the Phase-1 DEX. See
 `dev-docs/MAINNET_DEPLOY_RUNBOOK.md` for the full procedure.
 
+> **Status (2 December 2026).** Entries marked live below are the September
+> deployments. The capped-beta deploy (`scripts/DeployBeta.s.sol`) has not run
+> yet: it replaces the Phase 2 game contracts and the router, and this table is
+> updated with the new addresses when it does. The live Phase 2 contracts and
+> router predate the current source and the audit freeze commit.
+
 > Addresses here are public on-chain facts. No keys, RPC URLs, or secrets belong
 > in this file.
 

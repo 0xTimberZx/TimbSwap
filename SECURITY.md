@@ -79,7 +79,7 @@ settlement/liveness griefing.
 - **Third-party** code and infra: Chainlink VRF, OpenZeppelin, the Arbitrum
   sequencer/bridge, RPC providers, wallets.
 - **Already-documented behavior**, including items in
-  [`dev-docs/PRE_MAINNET_AUDIT.md`](./dev-docs/PRE_MAINNET_AUDIT.md): FoT/
+  the pre-mainnet audit notes (a known-issues list shared with auditors; not published): FoT/
   rebasing tokens are **unsupported** (standard ERC-20 only); intentional,
   owner-gated admin powers (pause, `emergencyWithdraw`, `adminMarkIneligible`;
   team-held in the beta, timelock-gated from the TIMBS launch);
@@ -147,7 +147,7 @@ each covering a different class of bug:
   contributions, lapse splits, buyback throughput. The **6-hour round frame**
   bounds these: realizable value ≈ one round's flow × the few rounds before
   monitoring + a multisig `pause()` stop it (see
-  [`dev-docs/CAPPED_BETA_GUARDRAILS.md`](./dev-docs/CAPPED_BETA_GUARDRAILS.md)).
+  the capped-beta guardrails notes; shared with auditors, not published).
   The haul is small, so a T2–T3 bounty dominates. Most of the game-mechanic
   surface is here.
 - **Stock bugs** hit *accumulated* value — draining escrow, a vault, the
@@ -163,9 +163,9 @@ live) must be held low enough that $500 remains the rational choice over
 exploiting. The airdrop float is a *stock* in this sense — it sits in one
 contract and a bug takes all of it at once — which is why it is kept small
 and topped up in tranches rather than funded to the cap
-([`dev-docs/CAPPED_BETA_GUARDRAILS.md` §1](./dev-docs/CAPPED_BETA_GUARDRAILS.md)). When accumulation approaches that line, it is a
+(the capped-beta guardrails notes, §1; shared with auditors, not published). When accumulation approaches that line, it is a
 graduation trigger — raise the cap and the bands, or tighten the on-chain caps
-([`dev-docs/CAPPED_BETA_GUARDRAILS.md`](./dev-docs/CAPPED_BETA_GUARDRAILS.md)).
+(the capped-beta guardrails notes).
 
 The two levers do different jobs — the round frame bounds *flow*, the VaR cap
 bounds *stock* — and together they make "collect the bounty and close the gap"
@@ -198,4 +198,4 @@ accounts/data that are not yours. If in doubt, ask first via the private channel
 
 *This policy covers the capped-beta window. After the independent audit and as
 the value-at-risk ceiling rises, scope and reward bands will be revised upward.
-See [`dev-docs/CAPPED_BETA_GUARDRAILS.md`] for the surrounding safety posture.*
+The surrounding safety posture is in the capped-beta guardrails notes, which are shared with auditors and not published.*
