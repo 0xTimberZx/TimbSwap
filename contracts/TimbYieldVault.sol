@@ -6,6 +6,7 @@ import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import {IGameClock, GameClocked} from "./GameClock.sol";
 
 /**
  * @title TimbYieldVault
@@ -55,7 +56,7 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
  *                                        // = 10% a year on a 0.001 ETH ticket
  *   5. fund() with ETH from the Treasury
  */
-contract TimbYieldVault is Ownable2Step, ReentrancyGuard {
+contract TimbYieldVault is Ownable2Step, ReentrancyGuard, GameClocked {
 
     // ─── State ───────────────────────────────────────────────────────────────
 
@@ -148,9 +149,10 @@ contract TimbYieldVault is Ownable2Step, ReentrancyGuard {
     ///      the funded reserve. Reserve dry ⇒ accrual pauses; principal is
     ///      never involved (it isn't even held here).
     function _accrue() internal {
-        uint256 elapsed = block.timestamp - lastAccrual;
+        uint256 nowT    = _gameNow(lastAccrual);
+        uint256 elapsed = nowT - lastAccrual;
         if (elapsed == 0) return;
-        lastAccrual = block.timestamp;
+        lastAccrual = nowT;
 
         if (totalWeight == 0 || ratePerSecond1e18 == 0) return;
 
@@ -168,7 +170,7 @@ contract TimbYieldVault is Ownable2Step, ReentrancyGuard {
         uint256 pending = 0;
         if (totalWeight > 0 && ratePerSecond1e18 > 0) {
             pending = (totalWeight * ratePerSecond1e18 / 1e18)
-                * (block.timestamp - lastAccrual);
+                * (_gameNow(lastAccrual) - lastAccrual);
             uint256 available = address(this).balance - accruedForPot;
             if (pending > available) pending = available;
         }
@@ -281,6 +283,22 @@ contract TimbYieldVault is Ownable2Step, ReentrancyGuard {
     }
 
     /// @notice Raw rate: pot wei per 1e18 weight per second.
+    /**
+     * @notice Read time from an ActivityClock (address(0) = real time), so
+     *         yield stops flowing to the pot while the game is stalled. Accrual
+     *         is settled at the old source first and lastAccrual is shifted onto
+     *         the new one, so switching neither pays out nor takes back
+     *         anything. A clock that does not answer is refused.
+     */
+    function setActivityClock(address clock) external onlyOwner {
+        _accrue();
+        uint256 oldNow = _gameNow(lastAccrual);
+        uint256 newNow = _firstRead(clock);
+        activityClock  = IGameClock(clock);
+        lastAccrual    = _shiftTime(lastAccrual, oldNow, newNow);
+        emit ActivityClockSet(clock, oldNow, newNow);
+    }
+
     function setRatePerSecond(uint256 _rate1e18) external onlyOwner {
         _accrue(); // settle at the old rate first
         ratePerSecond1e18 = _rate1e18;

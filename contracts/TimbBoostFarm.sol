@@ -5,6 +5,7 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IGameClock, GameClocked} from "./GameClock.sol";
 
 /**
  * @notice Hook/vault callback — lets the boosted ecosystem call into other
@@ -84,7 +85,7 @@ interface ITimbFactoryLike {
  *   3. setRewardNotifier(keeper, true)  — keeper batches the 5% draws
  *   4. Keeper funds via notifyRewardAmount(amount); rate self-targets
  */
-contract TimbBoostFarm is Ownable, ReentrancyGuard {
+contract TimbBoostFarm is Ownable, ReentrancyGuard, GameClocked {
     using SafeERC20 for IERC20;
 
     // ─── Types ───────────────────────────────────────────────────────────────
@@ -247,7 +248,16 @@ contract TimbBoostFarm is Ownable, ReentrancyGuard {
     }
 
     function lastTimeRewardApplicable() public view returns (uint256) {
-        return block.timestamp < periodFinish ? block.timestamp : periodFinish;
+        uint256 t = _gameNow(_lastRetarget());
+        return t < periodFinish ? t : periodFinish;
+    }
+
+    /// @dev Game-clock checkpoint: when the rate was last re-aimed. Every
+    ///      retarget sets periodFinish = now + emissionWindow, and every pool
+    ///      is rolled to that moment first, so a clock that does not answer
+    ///      reads as this checkpoint and accrues nothing.
+    function _lastRetarget() internal view returns (uint256) {
+        return periodFinish > emissionWindow ? periodFinish - emissionWindow : 0;
     }
 
     /**
@@ -315,8 +325,9 @@ contract TimbBoostFarm is Ownable, ReentrancyGuard {
         // between periodFinish and now (rate is dead there), and a later
         // retarget must not charge that dead window at the new rate — the gap
         // TS-002's roll-forward left open.
-        if (block.timestamp > pool.lastRewardTime) {
-            pool.lastRewardTime = block.timestamp;
+        uint256 nowT = _gameNow(pool.lastRewardTime);
+        if (nowT > pool.lastRewardTime) {
+            pool.lastRewardTime = nowT;
         }
     }
 
@@ -351,7 +362,7 @@ contract TimbBoostFarm is Ownable, ReentrancyGuard {
         uint256 owedCap = rewardReserve * SOLVENCY_STOP_BPS / 10_000;
         uint256 free    = totalOwed < owedCap ? rewardReserve - totalOwed : 0;
         rewardRatePerSecond = free / emissionWindow;
-        periodFinish        = block.timestamp + emissionWindow;
+        periodFinish        = _gameNow(_lastRetarget()) + emissionWindow;
         emit RateRetargeted(free, rewardRatePerSecond, periodFinish);
     }
 
@@ -759,6 +770,28 @@ contract TimbBoostFarm is Ownable, ReentrancyGuard {
     /**
      * @notice Authorise / revoke a reward notifier (the epoch keeper).
      */
+    /**
+     * @notice Read time from an ActivityClock (address(0) = real time). Every
+     *         pool is rolled forward at the old source first, then the stored
+     *         timestamps are shifted onto the new one, so switching neither
+     *         pays out nor takes back anything. A clock that does not answer
+     *         is refused.
+     */
+    function setActivityClock(address clock) external onlyOwner {
+        _updateAllPools();
+        uint256 oldNow = _gameNow(_lastRetarget());
+        uint256 newNow = _firstRead(clock);
+        // Shift the retarget checkpoint with the window it anchors.
+        periodFinish   = _shiftTime(periodFinish, oldNow, newNow);
+        uint256 n = poolInfo.length;
+        for (uint256 pid = 0; pid < n; pid++) {
+            PoolInfo storage pool = poolInfo[pid];
+            pool.lastRewardTime = _shiftTime(pool.lastRewardTime, oldNow, newNow);
+        }
+        activityClock = IGameClock(clock);
+        emit ActivityClockSet(clock, oldNow, newNow);
+    }
+
     function setRewardNotifier(address notifier, bool authorised)
         external
         onlyOwner

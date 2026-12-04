@@ -6,6 +6,7 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/utils/math/Math.sol";
+import {IGameClock, GameClocked} from "./GameClock.sol";
 
 /// @dev The two TimbBoostFarm views sync() reads (TS-074).
 interface IBoostFarmView {
@@ -53,7 +54,7 @@ interface IBoostFarmView {
  *   try/catch-guarded on its side, so this contract can never block farm
  *   withdrawals even if misconfigured.
  */
-contract BoostRewarder is Ownable, ReentrancyGuard {
+contract BoostRewarder is Ownable, ReentrancyGuard, GameClocked {
     using SafeERC20 for IERC20;
 
     // ─── State ───────────────────────────────────────────────────────────────
@@ -145,7 +146,8 @@ contract BoostRewarder is Ownable, ReentrancyGuard {
     // ─── Accumulator ─────────────────────────────────────────────────────────
 
     function lastTimeRewardApplicable() public view returns (uint256) {
-        return block.timestamp < periodFinish ? block.timestamp : periodFinish;
+        uint256 t = _gameNow(lastUpdateTime);
+        return t < periodFinish ? t : periodFinish;
     }
 
     function _updateAcc() internal {
@@ -189,9 +191,10 @@ contract BoostRewarder is Ownable, ReentrancyGuard {
         uint256 owedCap   = rewardReserve * SOLVENCY_STOP_BPS / 10_000;
         uint256 committed = totalOwed + accrualCarry; // TS-075: carry is streamed already
         uint256 free      = committed < owedCap ? rewardReserve - committed : 0;
+        uint256 nowT        = _gameNow(lastUpdateTime);
         rewardRatePerSecond = free / emissionWindow;
-        periodFinish        = block.timestamp + emissionWindow;
-        lastUpdateTime      = block.timestamp;
+        periodFinish        = nowT + emissionWindow;
+        lastUpdateTime      = nowT;
         emit RateRetargeted(free, rewardRatePerSecond, periodFinish);
     }
 
@@ -316,6 +319,22 @@ contract BoostRewarder is Ownable, ReentrancyGuard {
         emit EmissionWindowSet(windowSeconds);
     }
 
+    /**
+     * @notice Read time from an ActivityClock (address(0) = real time). Accrual
+     *         is settled at the old source first, then the stored timestamps are
+     *         shifted onto the new one, so switching neither pays out nor takes
+     *         back anything. A clock that does not answer is refused.
+     */
+    function setActivityClock(address clock) external onlyOwner {
+        _updateAcc();
+        uint256 oldNow = _gameNow(lastUpdateTime);
+        uint256 newNow = _firstRead(clock);
+        activityClock  = IGameClock(clock);
+        lastUpdateTime = _shiftTime(lastUpdateTime, oldNow, newNow);
+        periodFinish   = _shiftTime(periodFinish, oldNow, newNow);
+        emit ActivityClockSet(clock, oldNow, newNow);
+    }
+
     function setRewardNotifier(address notifier, bool authorised) external onlyOwner {
         if (notifier == address(0)) revert ZeroAddress();
         rewardNotifiers[notifier] = authorised;
@@ -335,8 +354,9 @@ contract BoostRewarder is Ownable, ReentrancyGuard {
         retired             = true;
         accrualCarry        = 0; // TS-075: never distributed now; recoverable
         rewardRatePerSecond = 0;
-        periodFinish        = block.timestamp;
-        lastUpdateTime      = block.timestamp;
+        uint256 nowT        = _gameNow(lastUpdateTime);
+        periodFinish        = nowT;
+        lastUpdateTime      = nowT;
         emit Retired(totalOwed);
     }
 

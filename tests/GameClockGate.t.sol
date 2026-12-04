@@ -13,6 +13,7 @@ import "../contracts/TimbBoostFarm.sol";
 import "../contracts/BoostRewarder.sol";
 import "../contracts/TimbYieldVault.sol";
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import {IGameClock} from "../contracts/GameClock.sol";
 import {MockTIMBS, MockPrizeVRF} from "./PrizeWindows.t.sol";
 
 /**
@@ -33,15 +34,11 @@ import {MockTIMBS, MockPrizeVRF} from "./PrizeWindows.t.sol";
  * With no clock set they fall back to real time. Swap fees and pot inflows
  * from activity are not gated.
  *
- * These tests reach the new API by name (deployCode / low-level calls), so the
- * file compiles before the fix and its tests fail at runtime until it lands.
+ * The tests reach the setters by name (deployCode / low-level calls); they
+ * were committed before the gate and failed until it landed.
  *
  * Run: forge test --match-path tests/GameClockGate.t.sol -vvv
  */
-
-interface IGameClock {
-    function gameTime() external view returns (uint256);
-}
 
 interface IActivityClock is IGameClock {
     function onSegmentStart() external;
@@ -175,19 +172,22 @@ contract ActivityClockTest is GateHelpers {
     }
 
     function test_Gate_HealthyGame_LosesOnlyTheSettleGap() public {
-        uint256 wall0 = block.timestamp;
+        // via-ir caches block.timestamp across vm.warp: track wall time by hand.
+        uint256 wall0 = prize.segmentStartTime();
+        uint256 wallNow;
         uint256 g0    = clock.gameTime();
         uint256 last  = g0;
         // A full round on time: each lock 1 s past the 60:00 mark.
         for (uint256 i = 0; i < 6; i++) {
             uint256 s = prize.segmentStartTime();
-            _settleAt(_armTime(s), s + prize.SEGMENT_DURATION() + 1);
+            wallNow = s + prize.SEGMENT_DURATION() + 1;
+            _settleAt(_armTime(s), wallNow);
             uint256 g = clock.gameTime();
             assertGe(g, last, "never goes backwards");
             last = g;
         }
         assertEq(prize.currentRound(), 2);
-        uint256 wallSpent = block.timestamp - wall0;
+        uint256 wallSpent = wallNow - wall0;
         uint256 gameSpent = clock.gameTime() - g0;
         // Frozen from 59:59 until each lock at 60:01: 2 s per segment.
         assertEq(wallSpent - gameSpent, 6 * 2, "healthy game loses only the settle gap");

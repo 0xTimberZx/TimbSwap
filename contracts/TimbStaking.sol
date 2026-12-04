@@ -6,6 +6,7 @@ import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IGameClock, GameClocked} from "./GameClock.sol";
 
 /**
  * @title TimbStaking
@@ -41,7 +42,7 @@ import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
  *   3. Fund with initial TIMBS reward allocation from treasury
  *   4. TimbTreasury.setStakingPool(address(this)) for buyback distributions
  */
-contract TimbStaking is Ownable2Step, ReentrancyGuard {
+contract TimbStaking is Ownable2Step, ReentrancyGuard, GameClocked {
     using SafeERC20 for IERC20;
 
     // ─── State ───────────────────────────────────────────────────────────────
@@ -182,7 +183,8 @@ contract TimbStaking is Ownable2Step, ReentrancyGuard {
      *         Caps at periodFinish so rewards stop after the period ends.
      */
     function lastTimeRewardApplicable() public view returns (uint256) {
-        return block.timestamp < periodFinish ? block.timestamp : periodFinish;
+        uint256 t = _gameNow(lastUpdateTime);
+        return t < periodFinish ? t : periodFinish;
     }
 
     /**
@@ -363,17 +365,18 @@ contract TimbStaking is Ownable2Step, ReentrancyGuard {
         timbsToken.safeTransferFrom(msg.sender, address(this), amount);
         rewardReserve += amount; // H2: this TIMBS is now owed to stakers
 
-        if (block.timestamp < periodFinish) {
+        uint256 nowT = _gameNow(lastUpdateTime);
+        if (nowT < periodFinish) {
             // Roll remaining rewards into new period
-            uint256 remaining    = periodFinish - block.timestamp;
+            uint256 remaining    = periodFinish - nowT;
             uint256 leftover     = remaining * rewardRatePerSecond;
             rewardRatePerSecond  = (amount + leftover) / duration;
         } else {
             rewardRatePerSecond = amount / duration;
         }
 
-        lastUpdateTime = block.timestamp;
-        periodFinish   = block.timestamp + duration;
+        lastUpdateTime = nowT;
+        periodFinish   = nowT + duration;
 
         // Low: reward-solvency assert. The contract must hold enough reward TIMBS
         // to pay the entire new period at the resulting rate, so a claim can never
@@ -405,8 +408,9 @@ contract TimbStaking is Ownable2Step, ReentrancyGuard {
         // funded and not yet paid out; subtracting what the OLD rate would still
         // emit leaves the accrued liability, which the new promise must sit on
         // top of.
-        if (block.timestamp < periodFinish) {
-            uint256 remaining     = periodFinish - block.timestamp;
+        uint256 nowT = _gameNow(lastUpdateTime);
+        if (nowT < periodFinish) {
+            uint256 remaining     = periodFinish - nowT;
             uint256 rewardBalance = timbsToken.balanceOf(address(this)) - totalStaked;
             // TS-044: use the tracked liability. The former proxy
             // (rewardReserve - remaining * oldRate) overstated it after a rate
@@ -456,6 +460,27 @@ contract TimbStaking is Ownable2Step, ReentrancyGuard {
     /**
      * @notice Emergency pause — halts stake/unstake/claim.
      */
+    // ─── Game clock (freeze and extend) ──────────────────────────────────────
+
+    /**
+     * @notice Read time from an ActivityClock (address(0) = real time). Accrual
+     *         is settled at the old source first, then the stored timestamps are
+     *         shifted onto the new one, so switching neither pays out nor takes
+     *         back anything. A clock that does not answer is refused.
+     */
+    function setActivityClock(address clock)
+        external
+        onlyOwner
+        updateReward(address(0))
+    {
+        uint256 oldNow = _gameNow(lastUpdateTime);
+        uint256 newNow = _firstRead(clock);
+        activityClock  = IGameClock(clock);
+        lastUpdateTime = _shiftTime(lastUpdateTime, oldNow, newNow);
+        periodFinish   = _shiftTime(periodFinish, oldNow, newNow);
+        emit ActivityClockSet(clock, oldNow, newNow);
+    }
+
     function pause()   external onlyOwner { paused = true;  emit Paused(msg.sender); }
     function unpause() external onlyOwner { paused = false; emit Unpaused(msg.sender); }
 
