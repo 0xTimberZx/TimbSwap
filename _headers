@@ -9,3 +9,7 @@
   Content-Disposition: attachment; filename="timbswap-source.zip"
 /keepers.tgz
   Cache-Control: no-cache
+
+# Self-hosted fonts (no third-party font requests)
+/assets/fonts/*
+  Cache-Control: public, max-age=604800
