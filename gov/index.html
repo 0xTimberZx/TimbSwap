@@ -77,8 +77,10 @@
     .table-wrap { overflow-x: auto; margin: 16px 0; }
     .pb-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
     .pb-table th, .pb-table td { text-align: left; padding: 11px 14px; border-bottom: var(--bw) solid var(--border); vertical-align: top; }
-    .pb-table th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
+    .pb-table th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); }
     .pb-table td.tier { font-family: var(--mono); font-weight: 700; color: var(--green); white-space: nowrap; }
+    /* Light mode: --green is 3.2:1 on the page; --green-dim clears AA (5.0:1). */
+    :root[data-theme="light"] .pb-table td.tier { color: var(--green-dim); }
     .pb-table td:nth-child(2) { white-space: nowrap; }
     .pb-table td.reward { font-family: var(--mono); color: var(--text); min-width: 9.5em; }
     .pb-table tr:last-child td { border-bottom: none; }
@@ -93,7 +95,7 @@
       .pb-table td:nth-child(2) { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); align-self: center; }
       .pb-table td:nth-child(3), .pb-table td.reward { grid-column: 1 / -1; }
       .pb-table td.reward { min-width: 0; }
-      .pb-table td.reward::before { content: "Reward · "; color: var(--text-3); }
+      .pb-table td.reward::before { content: "Reward · "; color: var(--text-2); }
     }
     .pb-scope { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
     .pb-scope-card { background: var(--bg2); border: var(--bw) solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; }
