@@ -360,7 +360,7 @@
           <div class="step-links">
             <a class="step-link tap" href="https://bridge.arbitrum.io/" target="_blank" rel="noopener">Arbitrum bridge<span class="ext">&#8599;</span></a>
           </div>
-          <p class="step-hint">Gas on Arbitrum is a fraction of a cent per transaction.</p>
+          <p class="step-hint">Gas on Arbitrum is usually a fraction of a cent per transaction.</p>
             </div>
           </details>
         </div>
@@ -381,8 +381,9 @@
             <div class="step-more-body">
           <p>
             Set a 6-character string, then trade. Swaps nudge the meter; if the round locks on
-            your six, you split the pot. The pot comes from yield, so <strong>your deposit stays
-            yours</strong>: claim it back within six rounds of your last one.
+            your six, you split the pot. <strong>Your deposit is escrowed, not spent</strong>: the pot
+            comes from swap fees, a treasury-funded yield and lapsed deposits. Claim your
+            deposit back within six rounds of your last one.
           </p>
             </div>
           </details>
@@ -406,7 +407,7 @@
             Head to Compete, connect, and set a 6-character ticket (A–Z, 0–9, no
             repeats) for 0.001 ETH. The deposit is escrowed, not spent: it stays
             yours while the ticket plays, and you claim it back within six rounds
-            (about three days) of its last round, or it lapses. Up to six extra rounds are
+            (about a day and a half) of its last round, or it lapses. Up to six extra rounds are
             free during the beta.
           </p>
             </div>
@@ -479,7 +480,7 @@
     <div class="view-panel" id="view-bigger" role="tabpanel" aria-labelledby="tab-bigger" hidden>
       <section class="bp-hero">
         <h1>Follow the flow.</h1>
-        <p>Every round, value flows into one pot. Attention decides where it goes.</p>
+        <p>Every round, value flows into one pot. Tickets that match the draw split it.</p>
       </section>
 
       <section class="bp-flow" aria-label="How value flows in a round">
@@ -579,13 +580,13 @@
         </div>
         <div class="bp-idea">
           <span class="bp-idea-n">2</span>
-          <h3>Quiet rounds are the opening</h3>
-          <p>The pot fills on a timer. Fewer players, fewer rivals.</p>
+          <h3>Quiet rounds still build the pot</h3>
+          <p>Vault yield accrues on a timer, so the pot grows even when few people trade, just more slowly.</p>
         </div>
         <div class="bp-idea">
           <span class="bp-idea-n blue">3</span>
-          <h3>Attention is rewarded</h3>
-          <p>Nudges steer the meter toward your six.</p>
+          <h3>Nudges aim the class</h3>
+          <p>Each nudge sets a position's class (letter or digit); the exact character is drawn at random.</p>
         </div>
       </section>
 
