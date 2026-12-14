@@ -283,7 +283,7 @@
 .entry-input {
   width: 100%;
   background: var(--bg3);
-  border: var(--bw) solid var(--border);
+  border: var(--bw) solid var(--border-field);
   border-radius: var(--radius);
   padding: 14px;
   font-family: var(--mono);

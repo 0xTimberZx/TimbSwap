@@ -1208,7 +1208,7 @@
   const SHEET_CSS = `
 .tsheet-backdrop {
   --ts-bg: var(--bg, #0b0f14); --ts-bg2: var(--bg2, #111820); --ts-bg3: var(--bg3, #1a2330);
-  --ts-border: var(--border, #1e2d3d); --ts-green: var(--green, #14f195);
+  --ts-border: var(--border, #1e2d3d); --ts-field-border: var(--border-field, #5a7189); --ts-green: var(--green, #14f195);
   --ts-green-text: var(--green-text, var(--ts-green)); /* text on sheet surfaces; --green is a fill colour (3.4:1 as light-theme text) */
   --ts-text: var(--text, #e2e8f0); --ts-text-2: var(--text-2, #8ca3bf); --ts-text-3: var(--text-3, #778ca4);
   --ts-sans: var(--sans, 'Space Grotesk', system-ui, sans-serif); --ts-mono: var(--mono, 'Space Mono', ui-monospace, monospace);
@@ -1255,7 +1255,7 @@
 .tsheet-input {
   width: 100%; padding: 12px 14px; box-sizing: border-box;
   background: var(--ts-bg); color: var(--ts-text);
-  border: 1px solid var(--ts-border); border-radius: var(--ts-radius);
+  border: 1px solid var(--ts-field-border); border-radius: var(--ts-radius);
   font-family: var(--ts-mono); font-size: 15px;
 }
 .tsheet-input { transition: border-color 0.15s, box-shadow 0.15s; }

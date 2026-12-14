@@ -6,6 +6,7 @@
   --bg2:       #111820;
   --bg3:       #1a2330;
   --border:    #1e2d3d;
+  --border-field: #5a7189; /* form-field outlines: ≥3:1 on --bg, --bg2 and --bg3 (WCAG 1.4.11) */
   --green:     #14f195;
   --green-dim: #0d9e61;
   --blue:      #28a0f0;
@@ -34,6 +35,7 @@
   --bg2:       #ffffff;
   --bg3:       #e7edf4;
   --border:    #d4dde7;
+  --border-field: #73869a; /* ≥3:1 on --bg, --bg2 and --bg3 */
   --green:     #0d9e61;
   --green-dim: #0a7a4b;
   --blue:      #1a6ea8;

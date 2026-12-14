@@ -78,7 +78,7 @@
 
 .slip-input {
   background: var(--bg2);
-  border: var(--bw) solid var(--border);
+  border: var(--bw) solid var(--border-field);
   color: var(--text);
   border-radius: var(--radius);
   padding: 6px 10px;
@@ -86,13 +86,14 @@
   font-family: var(--mono);
   width: 90px;
   outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.slip-input:focus { border-color: var(--green); }
+.slip-input:focus { border-color: var(--green-text); box-shadow: 0 0 0 2px var(--green-text); }
 
 /* ─── Token Box ──────────────────────────────────────────────────────────── */
 .token-box {
   background: var(--bg3);
-  border: var(--bw) solid var(--border);
+  border: var(--bw) solid var(--border-field);
   border-radius: var(--radius);
   padding: 14px 16px;
   transition: border-color 0.15s, box-shadow 0.15s;
@@ -188,7 +189,7 @@
   position: absolute;
   inset: 0;
   background: var(--bg3);
-  border: var(--bw) solid var(--border);
+  border: var(--bw) solid var(--border-field);
   border-radius: 12px;
   cursor: pointer;
   transition: background 0.2s;
@@ -299,15 +300,16 @@
 .token-search {
   margin: 14px 20px 10px;
   background: var(--bg3);
-  border: var(--bw) solid var(--border);
+  border: var(--bw) solid var(--border-field);
   border-radius: var(--radius);
   padding: 10px 14px;
   font-size: 14px;
   color: var(--text);
   outline: none;
   font-family: var(--sans);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.token-search:focus { border-color: var(--green); }
+.token-search:focus { border-color: var(--green-text); box-shadow: 0 0 0 2px var(--green-text); }
 
 .token-list { overflow-y: auto; padding: 0 8px 12px; flex: 1; }
 

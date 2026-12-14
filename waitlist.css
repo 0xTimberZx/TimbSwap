@@ -48,7 +48,7 @@
   flex: 1 1 220px;
   min-width: 0;
   background: var(--bg);
-  border: var(--bw) solid var(--border);
+  border: var(--bw) solid var(--border-field);
   border-radius: var(--radius);
   color: var(--text);
   font-family: var(--sans);

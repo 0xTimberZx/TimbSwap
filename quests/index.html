@@ -33,7 +33,7 @@
       window.DebugHub = { startSession:()=>{}, endSession:()=>{}, logCheckpoint:()=>{}, logError:()=>{}, logPerf:()=>{}, logSecurity:()=>{} };
     }
   </script>
-  <link rel="stylesheet" href="../style.css?v=20261214e" />
+  <link rel="stylesheet" href="../style.css?v=20261214f" />
   <link rel="stylesheet" href="../docs/docs.css?v=20261214b" />
   <style>
     .qs-wrap { max-width: 1000px; margin: 0 auto; padding: 32px 6% 64px; }
@@ -54,8 +54,8 @@
     .qs-standing { background: var(--bg2); border: var(--bw) solid var(--border); border-radius: var(--radius-lg); padding: 20px 22px; margin: 22px 0; }
     .qs-standing h2 { font-size: 17px; margin-bottom: 10px; }
     .qs-check-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    .qs-input { flex: 1 1 260px; min-width: 0; background: var(--bg); border: var(--bw) solid var(--border); border-radius: var(--radius); color: var(--text); font-family: var(--mono); font-size: 13px; padding: 11px 13px; }
-    .qs-input:focus { outline: none; border-color: var(--green); }
+    .qs-input { flex: 1 1 260px; min-width: 0; background: var(--bg); border: var(--bw) solid var(--border-field); transition: border-color 0.15s, box-shadow 0.15s; border-radius: var(--radius); color: var(--text); font-family: var(--mono); font-size: 13px; padding: 11px 13px; }
+    .qs-input:focus { outline: none; border-color: var(--green-text); box-shadow: 0 0 0 2px var(--green-text); }
     .qs-you { margin-top: 14px; }
     .qs-you-card { background: var(--bg3); border: var(--bw) solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
     .qs-you-card.flagged { border-color: rgba(224,165,46,0.4); }

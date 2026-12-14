@@ -136,15 +136,16 @@
   flex: 1;
   min-width: 0; /* let the input shrink so the row never overflows */
   background: var(--bg3);
-  border: var(--bw) solid var(--border);
+  border: var(--bw) solid var(--border-field);
   border-radius: var(--radius);
   padding: 12px 14px;
   font-family: var(--mono);
   font-size: 15px;
   color: var(--text);
   outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.pool-input:focus { border-color: var(--green); }
+.pool-input:focus { border-color: var(--green-text); box-shadow: 0 0 0 2px var(--green-text); }
 
 .pool-max-btn {
   background: var(--bg3);

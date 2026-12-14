@@ -42,7 +42,7 @@
 .lock-select {
   width: 100%;
   background: var(--bg3);
-  border: var(--bw) solid var(--border);
+  border: var(--bw) solid var(--border-field);
   border-radius: var(--radius);
   padding: 12px 14px;
   font-family: var(--sans);
@@ -50,23 +50,25 @@
   color: var(--text);
   outline: none;
   cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.lock-select:focus { border-color: var(--green); }
+.lock-select:focus { border-color: var(--green-text); box-shadow: 0 0 0 2px var(--green-text); }
 
 .lock-input-row { display: flex; gap: 8px; }
 
 .lock-input {
   flex: 1;
   background: var(--bg3);
-  border: var(--bw) solid var(--border);
+  border: var(--bw) solid var(--border-field);
   border-radius: var(--radius);
   padding: 12px 14px;
   font-family: var(--mono);
   font-size: 15px;
   color: var(--text);
   outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.lock-input:focus { border-color: var(--green); }
+.lock-input:focus { border-color: var(--green-text); box-shadow: 0 0 0 2px var(--green-text); }
 
 .lock-max-btn {
   background: var(--bg3);
