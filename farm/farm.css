@@ -60,7 +60,7 @@
   justify-content: center;
   font-family: var(--mono);
   font-weight: 700;
-  color: var(--green);
+  color: var(--green-text);
   flex-shrink: 0;
 }
 .pool-icon-dual { font-size: 13px; }
@@ -73,7 +73,7 @@
   font-family: var(--mono);
   font-size: 15px;
   font-weight: 700;
-  color: var(--green);
+  color: var(--green-text);
   white-space: nowrap; /* keep the number intact; it wraps to its own line if needed */
 }
 
@@ -110,7 +110,7 @@
   color: var(--text);
   overflow-wrap: anywhere; /* long mono values wrap instead of forcing overflow */
 }
-.pool-stat-green { color: var(--green); }
+.pool-stat-green { color: var(--green-text); }
 
 /* Boosted-pool Pending row: span the full 3-column grid, label left / value
    right on one line (the top row keeps Weight · Total Staked · Your Stake). */
@@ -149,7 +149,7 @@
 .pool-max-btn {
   background: var(--bg3);
   border: var(--bw) solid var(--border);
-  color: var(--green);
+  color: var(--green-text);
   font-size: 11px;
   font-weight: 700;
   border-radius: var(--radius);
@@ -186,7 +186,7 @@
 .btn-pool-claim {
   width: 100%;
   background: var(--bg3);
-  color: var(--green);
+  color: var(--green-text);
   border-color: rgba(20,241,149,0.2);
 }
 .btn-pool-claim:hover:not(:disabled) { border-color: var(--green); }
@@ -253,7 +253,7 @@
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
 }
-.add-wallet-chip:hover { color: var(--green); border-color: var(--green); }
+.add-wallet-chip:hover { color: var(--green-text); border-color: var(--green); }
 
 /* ─── Boosted Farms section ──────────────────────────────────────────────── */
 .boost-head { margin: 44px 0 18px; }
@@ -273,7 +273,7 @@
   border: var(--bw, 1px) solid var(--border);
   border-radius: 999px;
 }
-.boost-status-live { color: var(--green); border-color: var(--green); }
+.boost-status-live { color: var(--green-text); border-color: var(--green); }
 .boost-status-stop { color: var(--amber, #d9a441); border-color: var(--amber, #d9a441); }
 .boost-empty {
   padding: 26px;
@@ -302,7 +302,7 @@
   letter-spacing: 0.01em;
 }
 .pool-emit .emit-val { font-weight: 600; }
-.pool-emit.is-live .emit-val { color: var(--green); }
+.pool-emit.is-live .emit-val { color: var(--green-text); }
 .pool-emit.is-ended .emit-val { color: var(--amber, #d9a441); }
 
 /* A lapsed pool advertises a stale high APR from its last stored rate; show it

@@ -20,7 +20,7 @@
   margin-bottom: 14px;
 }
 .comp-gold {
-  color: #ffd75e;
+  color: var(--gold-text);
   animation: comp-gold-glow 2.4s ease-in-out infinite;
 }
 @keyframes comp-gold-glow {
@@ -38,7 +38,7 @@
   display: inline-block;
   font-family: var(--mono);
   font-size: 12px;
-  color: var(--green);
+  color: var(--green-text);
   border: var(--bw) solid rgba(20, 241, 149, 0.4);
   border-radius: 999px;
   padding: 7px 16px;
@@ -76,11 +76,11 @@
 }
 .cv-val { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
 .cv-val a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.cv-gold { color: #ffd75e; font-family: var(--mono); }
+.cv-gold { color: var(--gold-text); font-family: var(--mono); }
 
 .comp-text { color: var(--text-2); font-size: 14px; line-height: 1.6; margin-bottom: 12px; }
 .comp-note { color: var(--text-3); font-size: 13px; line-height: 1.6; margin: 12px 0 0; }
-.comp-note a, .comp-list a, .comp-rules a { color: var(--green); }
+.comp-note a, .comp-list a, .comp-rules a { color: var(--green-text); }
 
 .comp-rules { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 12px; }
 .comp-rules li { color: var(--text-2); font-size: 14px; line-height: 1.6; }
@@ -113,7 +113,7 @@
   font-size: 13px;
 }
 .receipt-label { color: var(--text-2); }
-.receipt-tx { font-family: var(--mono); color: var(--green); white-space: nowrap; }
+.receipt-tx { font-family: var(--mono); color: var(--green-text); white-space: nowrap; }
 
 @media (max-width: 700px) {
   .comp-page { padding: 32px 16px 64px; }

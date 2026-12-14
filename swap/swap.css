@@ -73,8 +73,8 @@
   cursor: pointer;
   transition: all 0.15s;
 }
-.slip-btn:hover { border-color: var(--green); color: var(--green); }
-.slip-active { border-color: var(--green) !important; color: var(--green) !important; }
+.slip-btn:hover { border-color: var(--green); color: var(--green-text); }
+.slip-active { border-color: var(--green) !important; color: var(--green-text) !important; }
 
 .slip-input {
   background: var(--bg2);
@@ -107,7 +107,7 @@
 
 .token-box-label { font-size: 12px; color: var(--text-3); font-family: var(--mono); }
 .token-box-bal   { font-size: 12px; color: var(--text-3); font-family: var(--mono); cursor: pointer; }
-.token-box-bal:hover { color: var(--green); }
+.token-box-bal:hover { color: var(--green-text); }
 
 .token-box-row { display: flex; align-items: center; gap: 10px; }
 
@@ -163,7 +163,7 @@
   align-items: center;
   justify-content: center;
 }
-.swap-arrow-btn:hover { border-color: var(--green); color: var(--green); transform: rotate(180deg); }
+.swap-arrow-btn:hover { border-color: var(--green); color: var(--green-text); transform: rotate(180deg); }
 
 /* ─── Influence Row ──────────────────────────────────────────────────────── */
 .influence-row {
@@ -178,7 +178,7 @@
 }
 
 .influence-left { flex: 1; }
-.influence-label { font-size: 13px; font-weight: 600; color: var(--green); display: block; margin-bottom: 2px; }
+.influence-label { font-size: 13px; font-weight: 600; color: var(--green-text); display: block; margin-bottom: 2px; }
 .influence-sub   { font-size: 11px; color: var(--text-3); line-height: 1.4; }
 
 /* Toggle switch */
@@ -345,7 +345,7 @@
   font-family: var(--mono);
   font-weight: 700;
   font-size: 14px;
-  color: var(--green);
+  color: var(--green-text);
   flex-shrink: 0;
 }
 
@@ -361,7 +361,7 @@
   align-items: center; justify-content: center; }
 
 /* ─── Nav active ─────────────────────────────────────────────────────────── */
-.nav-active { color: var(--green) !important; }
+.nav-active { color: var(--green-text) !important; }
 
 /* ─── Prize Indicators ───────────────────────────────────────────────────── */
 .pi-stack { display: flex; flex-direction: column; gap: 12px; }
@@ -378,7 +378,7 @@
 .pi-label { font-family: var(--mono); font-size: 10px; letter-spacing: 1px; color: var(--text-3); margin-bottom: 8px; }
 .pi-value { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
 .pi-mono { font-family: var(--mono); }
-.pi-green { color: var(--green); }
+.pi-green { color: var(--green-text); }
 .pi-settling { color: var(--blue); font-size: 16px; }
 .pi-sub { font-size: 11px; color: var(--text-3); line-height: 1.4; }
 .pi-loading, .pi-error { text-align: center; color: var(--text-3); font-size: 13px; padding: 24px; }
@@ -466,7 +466,7 @@
   font-family: var(--mono);
   font-size: 36px;
   font-weight: 700;
-  color: var(--green);
+  color: var(--green-text);
   text-align: center;
   margin-bottom: 12px;
 }
@@ -487,7 +487,7 @@
 .footer-links a { color: var(--text-3); transition: color 0.15s; }
 .footer-links a:hover { color: var(--text-2); }
 .footer-left { display: flex; align-items: center; gap: 8px; }
-.footer-left .nav-logo-mark { color: var(--green); }
+.footer-left .nav-logo-mark { color: var(--green-text); }
 
 @media (max-width: 600px) {
   .footer { flex-direction: column; gap: 10px; padding: 20px; text-align: center; }
@@ -499,7 +499,7 @@
   text-align: center;
   font-size: 12px;
   font-family: var(--mono);
-  color: var(--green);
+  color: var(--green-text);
   padding: 8px 0 2px;
   transition: opacity 0.15s;
 }
@@ -573,7 +573,7 @@
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s, opacity 0.15s;
 }
-.btn-remove-liq:hover:not(:disabled) { border-color: var(--green); color: var(--green); }
+.btn-remove-liq:hover:not(:disabled) { border-color: var(--green); color: var(--green-text); }
 .btn-remove-liq:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ─── Token picker: import + custom tokens + empty state ──────────────────── */
@@ -620,7 +620,7 @@
   line-height: 1;
   transition: color 0.15s, border-color 0.15s;
 }
-.token-add-wallet:hover { color: var(--green); border-color: var(--green); }
+.token-add-wallet:hover { color: var(--green-text); border-color: var(--green); }
 
 /* Receive-side "Add to wallet" chip under the "You receive" box. */
 .token-add-wallet-row {
@@ -636,7 +636,7 @@
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
 }
-.token-add-wallet-row:hover { color: var(--green); border-color: var(--green); }
+.token-add-wallet-row:hover { color: var(--green-text); border-color: var(--green); }
 .token-add-wallet-row.hidden { display: none; }
 
 /* ─── Light-mode card spacing (+20%) ────────────────────────────────────────
@@ -698,7 +698,7 @@
 .lq-remove-preview {
   font-family: var(--mono);
   font-size: 12px;
-  color: var(--green);
+  color: var(--green-text);
   text-align: center;
   min-height: 15px;
   margin: 2px 0 8px;

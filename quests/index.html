@@ -33,18 +33,18 @@
       window.DebugHub = { startSession:()=>{}, endSession:()=>{}, logCheckpoint:()=>{}, logError:()=>{}, logPerf:()=>{}, logSecurity:()=>{} };
     }
   </script>
-  <link rel="stylesheet" href="../style.css?v=20261114v" />
-  <link rel="stylesheet" href="../docs/docs.css?v=20260739a" />
+  <link rel="stylesheet" href="../style.css?v=20261214b" />
+  <link rel="stylesheet" href="../docs/docs.css?v=20261214b" />
   <style>
     .qs-wrap { max-width: 1000px; margin: 0 auto; padding: 32px 6% 64px; }
-    .qs-eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--green); margin-bottom: 10px; }
+    .qs-eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.18em; color: var(--green-text); margin-bottom: 10px; }
     .qs-title { font-size: clamp(28px, 4vw, 44px); font-weight: 700; letter-spacing: -1px; }
     .qs-sub { color: var(--text-2); max-width: 60ch; margin: 12px 0 6px; line-height: 1.6; }
     .qs-season { font-family: var(--mono); font-size: 12.5px; color: var(--text-3); margin-top: 8px; }
 
     .qs-earn { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 26px 0; }
     .qs-earn-card { background: var(--bg2); border: var(--bw) solid var(--border); border-radius: var(--radius-lg); padding: 18px 18px; }
-    .qs-earn-card .qe-tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--green); margin-bottom: 6px; }
+    .qs-earn-card .qe-tag { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--green-text); margin-bottom: 6px; }
     .qs-earn-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
     .qs-earn-card p { font-size: 13px; color: var(--text-2); line-height: 1.5; }
     @media (max-width: 720px) { .qs-earn { grid-template-columns: 1fr; } }
@@ -60,7 +60,7 @@
     .qs-you-card { background: var(--bg3); border: var(--bw) solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
     .qs-you-card.flagged { border-color: rgba(224,165,46,0.4); }
     .qs-you-h { font-size: 15px; }
-    .qs-you-h strong { color: var(--green); }
+    .qs-you-h strong { color: var(--green-text); }
     .qs-you-sub { font-family: var(--mono); font-size: 12.5px; color: var(--text-2); margin-top: 4px; }
 
     .qs-board-head { display: flex; align-items: baseline; justify-content: space-between; margin: 26px 0 10px; }
@@ -89,9 +89,9 @@
     .qs-table th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
     .qs-table td.qs-rank { font-family: var(--mono); color: var(--text-3); width: 48px; }
     .qs-table td.qs-addr { font-family: var(--mono); }
-    .qs-table td.qs-tp { font-family: var(--mono); font-weight: 700; color: var(--green); }
+    .qs-table td.qs-tp { font-family: var(--mono); font-weight: 700; color: var(--green-text); }
     .qs-table tr:last-child td { border-bottom: none; }
-    .qs-badge { color: #ffd75e; }
+    .qs-badge { color: var(--gold-text); }
     .qs-legend { font-size: 12.5px; color: var(--text-3); margin-top: 10px; }
     .qs-empty { text-align: center; color: var(--text-3); padding: 26px 10px; }
 

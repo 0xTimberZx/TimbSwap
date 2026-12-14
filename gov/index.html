@@ -34,8 +34,8 @@
       window.DebugHub = { startSession:()=>{}, endSession:()=>{}, logCheckpoint:()=>{}, logError:()=>{}, logPerf:()=>{}, logSecurity:()=>{} };
     }
   </script>
-  <link rel="stylesheet" href="../style.css?v=20261114v" />
-  <link rel="stylesheet" href="gov.css?v=20260744a" />
+  <link rel="stylesheet" href="../style.css?v=20261214b" />
+  <link rel="stylesheet" href="gov.css?v=20261214b" />
   <style>
     /* Protocol tab bar */
     .proto-tabs { display: flex; gap: 8px; border-bottom: var(--bw) solid var(--border); margin: 4px 0 26px; }
@@ -43,14 +43,14 @@
       font-family: var(--sans); font-size: 15px; font-weight: 600; padding: 10px 8px; cursor: pointer; margin-bottom: -1px;
       transition: color 0.15s, border-color 0.15s; }
     .proto-tab:hover { color: var(--text); }
-    .proto-tab.active { color: var(--green); border-bottom-color: var(--green); }
+    .proto-tab.active { color: var(--green-text); border-bottom-color: var(--green); }
     .proto-panel[hidden] { display: none !important; }
 
     /* Bug bounty tab — self-contained (no docs.css dependency) */
     .pb-lead { color: var(--text-2); max-width: 62ch; line-height: 1.6; margin-bottom: 6px; }
     .pb-stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 8px; }
     .pb-stat { flex: 1 1 150px; background: var(--bg2); border: var(--bw) solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
-    .pb-stat .v { font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--green); }
+    .pb-stat .v { font-family: var(--mono); font-size: 20px; font-weight: 700; color: var(--green-text); }
     .pb-stat .l { font-size: 12px; color: var(--text-2); margin-top: 2px; line-height: 1.4; }
     .pb-cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
     .pb-note { font-size: 12.5px; color: var(--text-3); line-height: 1.6; margin: 6px 0; }
@@ -63,7 +63,7 @@
     .pb-section { margin: 26px 0; }
     .pb-section h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.3px; margin-bottom: 10px; }
     .pb-section p { color: var(--text-2); line-height: 1.6; font-size: 14.5px; margin-bottom: 10px; }
-    .pb-section a:not(.btn-primary):not(.btn-secondary) { color: var(--green); } /* buttons keep their own text colour */
+    .pb-section a:not(.btn-primary):not(.btn-secondary) { color: var(--green-text); } /* buttons keep their own text colour */
     .pb-section ul { margin: 8px 0 8px 18px; }
     .pb-section li { color: var(--text-2); line-height: 1.55; font-size: 14px; margin-bottom: 7px; }
     .pb-section strong { color: var(--text); }
@@ -71,16 +71,14 @@
       border-radius: var(--radius); padding: 14px 16px; margin: 14px 0; font-size: 14px; color: var(--text-2); line-height: 1.55; }
     .pb-callout.warn { border-left-color: #e0a52e; }
     .pb-callout strong { color: var(--text); }
-    .pb-tag { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); }
+    .pb-tag { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green-text); }
     .pb-report { background: var(--bg2); border: var(--bw) solid var(--border); border-radius: var(--radius-lg); padding: 20px 22px; margin: 16px 0; }
     .pb-report h3 { margin-bottom: 8px; font-size: 16px; }
     .table-wrap { overflow-x: auto; margin: 16px 0; }
     .pb-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
     .pb-table th, .pb-table td { text-align: left; padding: 11px 14px; border-bottom: var(--bw) solid var(--border); vertical-align: top; }
     .pb-table th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); }
-    .pb-table td.tier { font-family: var(--mono); font-weight: 700; color: var(--green); white-space: nowrap; }
-    /* Light mode: --green is 3.2:1 on the page; --green-dim clears AA (5.0:1). */
-    :root[data-theme="light"] .pb-table td.tier { color: var(--green-dim); }
+    .pb-table td.tier { font-family: var(--mono); font-weight: 700; color: var(--green-text); white-space: nowrap; }
     .pb-table td:nth-child(2) { white-space: nowrap; }
     .pb-table td.reward { font-family: var(--mono); color: var(--text); min-width: 9.5em; }
     .pb-table tr:last-child td { border-bottom: none; }
@@ -100,8 +98,8 @@
     .pb-scope { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
     .pb-scope-card { background: var(--bg2); border: var(--bw) solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; }
     .pb-scope-card h3 { font-size: 15px; margin-bottom: 10px; }
-    .pb-scope-card.in h3 { color: var(--green); }
-    .pb-scope-card.out h3 { color: #e0a52e; }
+    .pb-scope-card.in h3 { color: var(--green-text); }
+    .pb-scope-card.out h3 { color: var(--amber-text); }
     .pb-scope-card ul { margin: 0; padding-left: 18px; }
     .pb-scope-card li { font-size: 13.5px; color: var(--text-2); line-height: 1.5; margin-bottom: 7px; }
     @media (max-width: 640px) { .pb-scope { grid-template-columns: 1fr; } }
@@ -111,8 +109,8 @@
     .pb-verify-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .pbv-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); margin-bottom: 4px; }
     .pbv-val { font-family: var(--mono); font-size: 15px; color: var(--text); word-break: break-all; }
-    .pbv-val.gold { color: #e0a52e; font-size: 20px; font-weight: 700; }
-    .pbv-val a { color: var(--green); }
+    .pbv-val.gold { color: var(--amber-text); font-size: 20px; font-weight: 700; }
+    .pbv-val a { color: var(--green-text); }
     @media (max-width: 640px) { .pb-verify-grid { grid-template-columns: 1fr; } }
   </style>
 </head>

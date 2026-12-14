@@ -89,7 +89,7 @@
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 1px;
-  color: var(--green);
+  color: var(--green-text);
   cursor: pointer;
 }
 .banner-text:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -149,7 +149,7 @@
 
 /* Locked digit — solid green */
 .digit-cell.locked .digit-char {
-  color: var(--green);
+  color: var(--green-text);
   border-color: var(--green);
   background: rgba(20,241,149,0.08);
 }
@@ -308,7 +308,7 @@
   margin-bottom: 14px;
   text-align: center;
 }
-.entry-validation.ok    { color: var(--green); }
+.entry-validation.ok    { color: var(--green-text); }
 .entry-validation.error { color: #ef4444; }
 
 /* ─── Cost Row ───────────────────────────────────────────────────────────── */
@@ -371,7 +371,7 @@
   transition: background 0.12s;
 }
 .token-drop-item:hover { background: var(--bg3); color: var(--text); }
-.token-drop-item.selected { color: var(--green); }
+.token-drop-item.selected { color: var(--green-text); }
 
 /* ─── Extra Rounds ───────────────────────────────────────────────────────── */
 .extra-rounds-wrap { margin-bottom: 14px; }
@@ -392,7 +392,7 @@
   cursor: pointer;
   display: flex; align-items: center; justify-content: center;
 }
-.extra-stepper-mini button:hover { border-color: var(--green); color: var(--green); }
+.extra-stepper-mini button:hover { border-color: var(--green); color: var(--green-text); }
 .extra-stepper-mini span {
   font-family: var(--mono);
   font-size: 13px;
@@ -460,7 +460,7 @@
 }
 /* Ticket lifecycle badges (GameRegistry v2) */
 .status-pending    { background: rgba(40,160,240,0.12);  color: var(--blue); }
-.status-active     { background: rgba(20,241,149,0.12);  color: var(--green); }
+.status-active     { background: rgba(20,241,149,0.12);  color: var(--green-text); }
 .status-conceded   { background: rgba(255,255,255,0.05); color: var(--text-3); }
 .status-ineligible { background: rgba(255,92,92,0.12);   color: #ff5c5c; }
 .status-cancelled  { background: rgba(255,184,74,0.12);  color: #ffb84a; }
@@ -479,7 +479,7 @@
 .tether-mark { color: var(--text-3); font-weight: 400; margin-right: 2px; }
 
 /* Yield framing line under the entry card subtitle */
-.card-sub-yield { color: var(--green); opacity: 0.75; margin-top: -6px; }
+.card-sub-yield { color: var(--green-text); opacity: 0.75; margin-top: -6px; }
 
 .btn-claim-mini {
   background: var(--green);
@@ -535,7 +535,7 @@
   border-radius: 50%;
   background: rgba(20,241,149,0.1);
   border: 1px solid rgba(20,241,149,0.25);
-  color: var(--green);
+  color: var(--green-text);
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 700;
@@ -571,7 +571,7 @@
   cursor: pointer;
   transition: border-color 0.15s, color 0.15s;
 }
-.pager-btn:hover:not(:disabled) { border-color: var(--green); color: var(--green); }
+.pager-btn:hover:not(:disabled) { border-color: var(--green); color: var(--green-text); }
 .pager-btn:disabled { opacity: 0.4; cursor: default; }
 .pager-label { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
 
@@ -597,7 +597,7 @@
   /* Balance the leading edge against the trailing letter-spacing gap so the
      six characters read as evenly spaced. */
   padding-left: 5px;
-  color: var(--green);
+  color: var(--green-text);
 }
 .past-round-meta { font-size: 11px; color: var(--text-2); }
 .past-round-winner { border-color: rgba(20,241,149,0.25); background: rgba(20,241,149,0.03); }
@@ -622,7 +622,7 @@
 .claimed-badge {
   font-size: 10px;
   font-family: var(--mono);
-  color: var(--green);
+  color: var(--green-text);
   background: rgba(20,241,149,0.1);
   border-radius: 4px;
   padding: 2px 7px;
@@ -630,7 +630,7 @@
 .won-note {
   font-size: 11px;
   font-family: var(--mono);
-  color: var(--gold, #ffd75e);
+  color: var(--gold-text);
   align-self: center;
 }
 .expired-badge {
@@ -907,7 +907,7 @@
    just before the round rolls. Winning strings in the history logs share the
    same golden text. */
 .digit-cell.gold .digit-char {
-  color: #ffd75e;
+  color: var(--gold-text);
   border-color: #ffd75e;
   background: rgba(255, 215, 94, 0.12);
   text-shadow: 0 0 12px rgba(255, 215, 94, 0.6);
@@ -928,7 +928,7 @@
   50%      { box-shadow: 0 0 26px rgba(255, 215, 94, 0.9); background: rgba(255, 215, 94, 0.32); }
 }
 .past-round-string.gold-string {
-  color: #ffd75e;
+  color: var(--gold-text);
   text-shadow: 0 0 10px rgba(255, 215, 94, 0.45);
 }
 
@@ -954,7 +954,7 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 2px;
-  color: var(--green);
+  color: var(--green-text);
   flex-shrink: 0;
 }
 .nc-dot {
@@ -971,7 +971,7 @@
 .nc-body { flex: 1; min-width: 0; }
 .nc-headline { font-weight: 600; font-size: 15px; margin-bottom: 5px; }
 .nc-sub { color: var(--text-2); font-size: 13px; line-height: 1.55; }
-.nc-stats { margin-top: 8px; font-family: var(--mono); font-size: 12px; color: var(--green); }
+.nc-stats { margin-top: 8px; font-family: var(--mono); font-size: 12px; color: var(--green-text); }
 .nc-stats:empty { display: none; }
 .nc-actions { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
 .nc-btn {
@@ -1003,7 +1003,7 @@
   padding: 11px 18px;
   font-family: var(--mono);
   font-size: 13px;
-  color: #ffd75e;
+  color: var(--gold-text);
   border: var(--bw) solid rgba(255, 215, 94, 0.4);
   border-radius: 999px;
   transition: border-color 0.15s, background 0.15s;
@@ -1019,7 +1019,7 @@
   color: var(--text-2);
   line-height: 1.55;
 }
-.how-note strong { color: var(--green); font-weight: 600; }
+.how-note strong { color: var(--green-text); font-weight: 600; }
 
 /* ─── How-to-play popup (opened from the banner text) ───────────────────── */
 .howto-overlay {
@@ -1067,7 +1067,7 @@
   border-radius: 12px;
   padding: 13px 16px;
 }
-.howto-n { color: var(--green); font-family: var(--mono); font-weight: 700; font-size: 18px; min-width: 15px; }
+.howto-n { color: var(--green-text); font-family: var(--mono); font-weight: 700; font-size: 18px; min-width: 15px; }
 .howto-txt { flex: 1; color: var(--text); font-family: var(--mono); font-size: 14px; }
 .howto-icons { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
 .howto-icons img { height: 21px; width: 21px; border-radius: 5px; object-fit: contain; }
@@ -1121,7 +1121,7 @@
 /* ─── Post-entry next step ──────────────────────────────────────────────── */
 .entry-next { margin-top: 14px; padding: 14px 16px; border-radius: var(--radius); border: var(--bw) solid rgba(20, 241, 149, 0.45); background: rgba(20, 241, 149, 0.06); }
 .entry-next.hidden { display: none; }
-.entry-next-title { font-weight: 700; color: var(--green); margin-bottom: 6px; }
+.entry-next-title { font-weight: 700; color: var(--green-text); margin-bottom: 6px; }
 .entry-next-sub { font-size: 13px; line-height: 1.5; color: var(--text-2); margin-bottom: 10px; }
 .entry-next-btn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: var(--radius); background: var(--green); color: #062015; font-weight: 700; font-size: 14px; text-decoration: none; }
 

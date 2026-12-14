@@ -62,7 +62,7 @@
   margin-bottom: 4px;
   line-height: 1.1;
 }
-.metric-val.metric-green { color: var(--green); }
+.metric-val.metric-green { color: var(--green-text); }
 
 .metric-sub {
   font-size: 11px;
@@ -152,7 +152,7 @@
 }
 .td-addr:hover { text-decoration: underline; }
 
-.td-in  { color: var(--green); }
+.td-in  { color: var(--green-text); }
 .td-out { color: #ef4444; }
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */

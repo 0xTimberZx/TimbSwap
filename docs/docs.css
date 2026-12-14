@@ -39,7 +39,7 @@
 }
 .toc-link:hover { color: var(--text); }
 .toc-link.toc-active {
-  color: var(--green);
+  color: var(--green-text);
   border-left-color: var(--green);
 }
 
@@ -121,7 +121,7 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
-  color: var(--green);
+  color: var(--green-text);
   border: 1px solid var(--green);
   border-radius: 4px;
   padding: 1px 5px;
@@ -186,7 +186,7 @@
   color: var(--text-2);
   text-decoration: none;
 }
-.docs-foot-links a:hover { color: var(--green); }
+.docs-foot-links a:hover { color: var(--green-text); }
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 860px) {

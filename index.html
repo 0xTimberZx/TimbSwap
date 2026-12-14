@@ -35,8 +35,8 @@
       window.DebugHub = { startSession:()=>{}, endSession:()=>{}, logCheckpoint:()=>{}, logError:()=>{}, logPerf:()=>{}, logSecurity:()=>{} };
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=20261114v" />
-  <link rel="stylesheet" href="waitlist.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=20261214b" />
+  <link rel="stylesheet" href="waitlist.css?v=20261214b" />
   <!-- Cloudflare Turnstile (anti-bot) for the waitlist form. Explicit render from
        waitlist.js, and only when window.TURNSTILE_SITE_KEY is set in config.js. -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -132,7 +132,7 @@
         <a href="/faucet/" class="btn-secondary" onclick="return goGated(event, '/faucet/')">Get Your Tokens</a>
       </div>
       <!-- Cold-visitor on-ramp: the zero-to-first-round path the game pages assume. -->
-      <p class="hero-newhere" style="margin:10px 0 0;font-size:14px;color:var(--text-2);">New to holding tokens? <a href="/start/" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--green);text-decoration:none;font-weight:600;-webkit-tap-highlight-color:transparent;touch-action:manipulation;">Get set up in 2 minutes &rarr;</a></p>
+      <p class="hero-newhere" style="margin:10px 0 0;font-size:14px;color:var(--text-2);">New to holding tokens? <a href="/start/" style="display:inline-flex;align-items:center;min-height:44px;padding:0 6px;color:var(--green-text);text-decoration:none;font-weight:600;-webkit-tap-highlight-color:transparent;touch-action:manipulation;">Get set up in 2 minutes &rarr;</a></p>
       <!-- At-a-glance credentials — the words a DeFi native scans for. -->
       <div class="hero-creds" aria-label="What TimbSwap is">
         <span class="hero-cred">Open-source</span>
