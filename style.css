@@ -12,7 +12,7 @@
   --blue-dim:  #1a6ea8;
   --text:      #e2e8f0;
   --text-2:    #8ca3bf;
-  --text-3:    #4a6278;
+  --text-3:    #778ca4; /* ≥4.5:1 on --bg3, the lightest dark surface */
   --green-text: #14f195; /* green for text; light mode darkens it for contrast */
   --gold-text:  #ffd75e;
   --amber-text: #e0a52e;
