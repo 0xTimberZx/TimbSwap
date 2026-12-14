@@ -37,10 +37,11 @@
   <!-- Cloudflare Turnstile (anti-bot). Renders explicitly from faucet.js using
        the site key in config.js, so it no-ops cleanly if not configured. -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-  <link rel="stylesheet" href="../style.css?v=20261214f" />
+  <link rel="stylesheet" href="../style.css?v=20261214h" />
   <link rel="stylesheet" href="faucet.css?v=20260913a" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
   <nav class="nav">
     <a href="/" class="nav-logo">
@@ -114,6 +115,8 @@
     <a href="../docs/">Docs</a>
   </div>
 
+  <main id="main" tabindex="-1">
+
   <div class="lock-page">
     <h1 class="page-h1">Faucet</h1>
     <p class="page-sub">A keep-alive ETH drip for live players. Hold an <strong>Active ticket</strong> and claim once every 24 hours: half goes to your wallet for gas, half to the pot.</p>
@@ -178,6 +181,8 @@
       </ul>
     </div>
   </div>
+
+  </main>
 
   <footer class="footer">
     <div class="footer-left">

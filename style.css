@@ -297,6 +297,19 @@ body { padding-top: 60px; }
 
 .hidden { display: none !important; }
 
+/* Skip link: first Tab stop on every page, hidden until focused. #main takes
+   focus (tabindex=-1) so the next Tab continues from the content. */
+.skip-link {
+  position: fixed; top: 8px; left: 8px; z-index: 1000;
+  padding: 10px 16px; border-radius: var(--radius);
+  background: var(--bg2); color: var(--text); border: var(--bw) solid var(--border-field);
+  font-family: var(--sans); font-size: 14px; font-weight: 600;
+  transform: translateY(calc(-100% - 16px));
+}
+.skip-link:focus { transform: none; outline: 2px solid var(--green-text); outline-offset: 2px; }
+#main { scroll-margin-top: 64px; } /* clear the fixed nav when jumped to */
+#main:focus { outline: none; }     /* a landmark, not a control */
+
 /* ─── Hero ──────────────────────────────────────────────────────────────────── */
 .hero {
   display: flex;

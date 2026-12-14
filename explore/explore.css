@@ -102,6 +102,9 @@
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
+/* A table wider than the screen scrolls, so browsers let it take keyboard
+   focus. The card clips anything outside, so the ring sits inside the edge. */
+.table-wrap:focus-visible { outline: 2px solid var(--green-text); outline-offset: -2px; }
 
 .data-table {
   width: 100%;

@@ -35,13 +35,14 @@
       window.DebugHub = { startSession:()=>{}, endSession:()=>{}, logCheckpoint:()=>{}, logError:()=>{}, logPerf:()=>{}, logSecurity:()=>{} };
     }
   </script>
-  <link rel="stylesheet" href="style.css?v=20261214f" />
+  <link rel="stylesheet" href="style.css?v=20261214h" />
   <link rel="stylesheet" href="waitlist.css?v=20261214f" />
   <!-- Cloudflare Turnstile (anti-bot) for the waitlist form. Explicit render from
        waitlist.js, and only when window.TURNSTILE_SITE_KEY is set in config.js. -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
   <nav class="nav">
     <a href="/" class="nav-logo">
@@ -116,6 +117,8 @@
     <a href="/explore/">V2 Pools</a>
     <a href="/docs/">Docs</a>
   </div>
+
+  <main id="main" tabindex="-1">
 
   <section class="hero">
     <div class="hero-inner">
@@ -428,6 +431,8 @@
       </div>
     </div>
   </section>
+
+  </main>
 
   <footer class="footer">
     <div class="footer-left">

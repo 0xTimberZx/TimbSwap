@@ -27,7 +27,7 @@
   <meta name="twitter:image" content="https://timbswap.xyz/og.png" />
   <link rel="preload" href="../assets/fonts/SpaceGrotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261212" />
-  <link rel="stylesheet" href="../style.css?v=20261214f" />
+  <link rel="stylesheet" href="../style.css?v=20261214h" />
   <style>
     /* Start page — self-contained onboarding. Tokens come from style.css. */
     .start-wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 72px; }
@@ -78,7 +78,7 @@
     .btn-big:active { transform: scale(.97); filter: brightness(.95); }
 
     /* Keyboard focus ring for every control (mouse clicks don't show it). */
-    .step-link:focus-visible, .step-btn:focus-visible, .btn-big:focus-visible, .foot-link:focus-visible, .start-logo:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .step-link:focus-visible, .step-btn:focus-visible, .btn-big:focus-visible, .foot-link:focus-visible, .start-logo:focus-visible { outline: 2px solid var(--green-text); outline-offset: 3px; }
 
     .start-logo { min-height: 44px; padding: 4px 0; }
 
@@ -152,7 +152,7 @@
     .step-more-sum::after { content: "\25BE"; font-size: 12px; transition: transform .2s ease; }
     .step-more[open] > .step-more-sum::after { transform: rotate(180deg); }
     .step-more-sum:hover { color: var(--green-text); }
-    .step-more-sum:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; border-radius: 6px; }
+    .step-more-sum:focus-visible { outline: 2px solid var(--green-text); outline-offset: 3px; border-radius: 6px; }
     .step-more-body { padding: 2px 0 6px; }
     .step-more-body > p:first-child { margin-top: 0; }
     @media (max-width: 720px) {
@@ -177,7 +177,7 @@
     .view-tablist { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; background: var(--bg2); border: var(--bw) solid var(--border); }
     .view-tab { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: transparent; color: var(--text-2); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
     .view-tab[aria-selected="true"] { background: var(--bg3); color: var(--text); font-weight: 700; }
-    .view-tab:focus-visible, .bp-back:focus-visible, .bp-card:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .view-tab:focus-visible, .bp-back:focus-visible, .bp-card:focus-visible { outline: 2px solid var(--green-text); outline-offset: 3px; }
     .view-panel { animation: viewIn .18s ease; }
     @keyframes viewIn { from { opacity: 0; } to { opacity: 1; } }
 
@@ -236,6 +236,7 @@
       <span class="start-badge"><span data-net="sepolia">Testnet · Free</span><span data-net="mainnet">Capped beta · Arbitrum One</span></span>
     </header>
 
+    <main id="main">
     <nav class="view-tabs" aria-label="Start Here views">
       <div class="view-tablist" role="tablist">
         <button type="button" class="view-tab tap" role="tab" id="tab-play" aria-controls="view-play" aria-selected="true">How do I play?</button>
@@ -468,6 +469,8 @@
       </span>
       <span class="bp-card-go">The bigger picture &rarr;</span>
     </a>
+
+    </main>
 
     <div class="start-foot">
       <div class="foot-links">
