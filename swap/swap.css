@@ -681,6 +681,11 @@
   background: var(--green);
   cursor: pointer;
 }
+/* The track hides the browser outline, so keyboard focus rings the thumb.
+   WebKit and Firefox thumbs stay in separate rules: one unknown selector drops the whole rule. */
+.lq-remove-slider::-webkit-slider-thumb { transition: box-shadow 0.15s; }
+.lq-remove-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--green-text); }
+.lq-remove-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--green-text); }
 
 /* No LP position for the selected pair: bar sits at 0, greyed and inert. */
 .lq-remove--empty .lq-remove-slider { cursor: not-allowed; opacity: 0.55; }

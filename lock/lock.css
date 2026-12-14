@@ -131,6 +131,11 @@
   cursor: pointer;
   border: 3px solid var(--bg2);
 }
+/* The track hides the browser outline, so keyboard focus rings the thumb.
+   WebKit and Firefox thumbs stay in separate rules: one unknown selector drops the whole rule. */
+.duration-slider::-webkit-slider-thumb { transition: box-shadow 0.15s; }
+.duration-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--green-text); }
+.duration-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px var(--green-text); }
 
 .duration-marks {
   display: flex;
