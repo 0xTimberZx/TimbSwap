@@ -17,9 +17,8 @@ import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
  *     the unlock timestamp. No early exit permitted.
  *   - All locks are publicly indexed — anyone can read the registry.
  *   - TIMBS locks receive a flag for UI badge/highlight.
- *   - Default whitelist set by owner. Users can permissionlessly add tokens
- *     to their own personal import list (tracked off-chain via events,
- *     not stored on-chain per-user to save gas).
+ *   - Default whitelist set by owner. (The website also lets users import
+ *     tokens into their own token list; that is a UI feature, not on-chain.)
  *   - One active lock per wallet per token at a time. A new lock on the
  *     same token extends/replaces only after the previous one is withdrawn.
  *
@@ -34,7 +33,7 @@ import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
  *   - Balance check before and after transfer — catches fee-on-transfer
  *     tokens and records actual received amount.
  *   - Emergency pause on lock() only — withdrawals always available.
- *   - Owner can permissionlessly add tokens to the global whitelist.
+ *   - Only the owner can add tokens to the global whitelist.
  *
  * Deployment:
  *   1. Deploy TimbLockVault(timbsToken)
