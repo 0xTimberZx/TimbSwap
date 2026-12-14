@@ -54,10 +54,10 @@
   font-family: var(--sans);
   font-size: 15px;
   padding: 12px 14px;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 .wl-input::placeholder { color: var(--text-3); }
-.wl-input:focus { outline: none; border-color: var(--green); }
+.wl-input:focus { outline: none; border-color: var(--green-text); box-shadow: 0 0 0 2px var(--green-text); }
 
 .wl-btn {
   flex: 0 0 auto;

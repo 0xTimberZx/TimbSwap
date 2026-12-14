@@ -19,9 +19,9 @@
   font-size: 13px;
   padding: 12px 16px;
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.explore-search-input:focus { border-color: var(--green); }
+.explore-search-input:focus { border-color: var(--green-text); box-shadow: 0 0 0 2px var(--green-text); }
 .explore-search-input::placeholder { color: var(--text-3); }
 
 .section-label {

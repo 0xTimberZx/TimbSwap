@@ -95,9 +95,9 @@
   border: var(--bw) solid var(--border);
   border-radius: var(--radius);
   padding: 14px 16px;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.token-box:focus-within { border-color: var(--green); }
+.token-box:focus-within { border-color: var(--green-text); box-shadow: 0 0 0 2px var(--green-text); }
 
 .token-box-top {
   display: flex;

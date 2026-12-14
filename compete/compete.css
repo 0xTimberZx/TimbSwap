@@ -294,10 +294,11 @@
   text-transform: uppercase;
   color: var(--text);
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, box-shadow 0.15s;
   margin-bottom: 6px;
 }
-.entry-input:focus { border-color: var(--blue); }
+.entry-input:focus { box-shadow: 0 0 0 2px var(--blue); }
+.entry-input:not(.valid):not(.invalid):focus { border-color: var(--blue); }
 .entry-input.valid { border-color: var(--green); }
 .entry-input.invalid { border-color: #ef4444; }
 
