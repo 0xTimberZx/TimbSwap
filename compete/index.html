@@ -35,8 +35,8 @@
       window.DebugHub = { startSession:()=>{}, endSession:()=>{}, logCheckpoint:()=>{}, logError:()=>{}, logPerf:()=>{}, logSecurity:()=>{} };
     }
   </script>
-  <link rel="stylesheet" href="../style.css?v=20261214c" />
-  <link rel="stylesheet" href="compete.css?v=20261214d" />
+  <link rel="stylesheet" href="../style.css?v=20261214e" />
+  <link rel="stylesheet" href="compete.css?v=20261214e" />
 </head>
 <body>
 
@@ -253,11 +253,11 @@
             <span class="cost-hint" id="entry-cost-hint"></span>
           </div>
           <div class="token-select-wrap">
-            <button class="token-select-btn" id="token-select-btn" onclick="toggleTokenDropdown()">
+            <button class="token-select-btn" id="token-select-btn" onclick="toggleTokenDropdown()" aria-haspopup="listbox" aria-expanded="false">
               <span id="selected-token-label">ETH</span>
               <span class="token-caret">▾</span>
             </button>
-            <div class="token-dropdown hidden" id="token-dropdown"></div>
+            <div class="token-dropdown hidden" id="token-dropdown" role="listbox" aria-label="Entry token"></div>
           </div>
         </div>
         <div class="entry-token-bal" id="entry-token-bal"></div>
@@ -416,7 +416,7 @@
   </footer>
 
   <script>document.write('<script src="../config.js?t=' + Date.now() + '"><\/script>');</script>
-  <script src="compete.js?v=20261214a"></script>
+  <script src="compete.js?v=20261214e"></script>
   <script>
     function toggleMobileNav() {
       document.getElementById("mobile-nav").classList.toggle("open");

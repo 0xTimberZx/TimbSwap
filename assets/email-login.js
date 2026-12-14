@@ -1211,7 +1211,7 @@
   --ts-border: var(--border, #1e2d3d); --ts-green: var(--green, #14f195);
   --ts-text: var(--text, #e2e8f0); --ts-text-2: var(--text-2, #8ca3bf); --ts-text-3: var(--text-3, #4a6278);
   --ts-sans: var(--sans, 'Space Grotesk', system-ui, sans-serif); --ts-mono: var(--mono, 'Space Mono', ui-monospace, monospace);
-  --ts-radius: var(--radius, 8px);
+  --ts-radius: var(--radius, 8px); --ts-amber: var(--amber-text, #f59e0b);
   color: var(--ts-text); font-family: var(--ts-sans); font-size: 14px; line-height: 1.4; text-align: left;
 }
 .tsheet-backdrop.hidden { display: none !important; }
@@ -1250,7 +1250,7 @@
 .tsheet-btn:hover { border-color: var(--ts-green); }
 .tsheet-btn:disabled { opacity: 0.6; cursor: progress; }
 .tsheet-btn-primary { background: var(--ts-green); color: #000; border-color: var(--ts-green); }
-.tsheet-btn-primary span { color: rgba(0, 0, 0, 0.7); }
+.tsheet-btn-primary span { color: rgba(0, 0, 0, 0.85); }
 .tsheet-input {
   width: 100%; padding: 12px 14px; box-sizing: border-box;
   background: var(--ts-bg); color: var(--ts-text);
@@ -1260,7 +1260,7 @@
 .tsheet-input:focus { outline: none; border-color: var(--ts-green); }
 .tsheet-code { letter-spacing: 0.3em; text-align: center; font-size: 20px; }
 .tsheet-note { margin: 0; color: var(--ts-text-2); font-size: 13px; line-height: 1.45; }
-.tsheet-err { margin: 0; min-height: 1em; color: #f59e0b; font-size: 13px; overflow-wrap: anywhere; }
+.tsheet-err { margin: 0; min-height: 1em; color: var(--ts-amber); font-size: 13px; overflow-wrap: anywhere; }
 .tsheet-links { display: flex; gap: 14px; }
 .tsheet-link {
   background: none; border: 0; padding: 0; color: var(--ts-green);
@@ -1295,7 +1295,7 @@ a.tsheet-link { display: inline-block; }
 .tsheet-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
 .tsheet-key { letter-spacing: 0.02em; }
 .tsheet-warn { padding: 10px 12px; border: 1px solid #f59e0b; border-radius: var(--ts-radius); background: rgba(245, 158, 11, 0.08); color: var(--ts-text); font-size: 13px; line-height: 1.45; }
-.tsheet-warn strong { color: #f59e0b; }
+.tsheet-warn strong { color: var(--ts-amber); }
 .tsheet-frame { position: relative; min-height: 44px; }
 .tsheet-frame.hidden { display: none !important; }
 .tsheet-frame-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--ts-text-2); font-size: 13px; }

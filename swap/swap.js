@@ -228,6 +228,7 @@ function renderTokenList() {
     const row = document.createElement("div");
     row.className = "token-row";
     row.onclick = () => selectToken(t);
+    makeRowKeyboardSelectable(row, `${t.symbol}, ${t.name}`, () => selectToken(t));
     // Fixed-width control slots keep every row's balance column aligned:
     // an "add to wallet" icon (or an equal-width spacer for native ETH, which
     // can't be watched) and a remove ✕ (or spacer for non-imported tokens).
@@ -314,6 +315,7 @@ async function offerImport(addr) {
       logoChar: (cleanSym[0] || "?").toUpperCase(), isCustom: true
     };
     row.onclick = () => importCustomToken(t);
+    makeRowKeyboardSelectable(row, `Import ${cleanSym}, ${cleanName}`, () => importCustomToken(t));
     row.querySelector(".token-symbol").textContent = cleanSym;
     row.querySelector(".token-name").textContent   = cleanName + " · tap to import";
   } catch {
@@ -348,20 +350,47 @@ function removeCustomToken(addr) {
   refreshPickerBalances();
 }
 
+// Token rows are divs (they hold their own add/remove buttons), so give them
+// what a button has: a tab stop, a role and name, and Enter/Space to choose.
+function makeRowKeyboardSelectable(row, label, choose) {
+  row.tabIndex = 0;
+  row.setAttribute("role", "button");
+  row.setAttribute("aria-label", label);
+  row.onkeydown = (e) => {
+    if (e.target !== row) return; // the row's own ＋ / ✕ buttons handle their keys
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); }
+  };
+}
+
+let _pickerOpener = null;
 function openTokenPicker(target) {
   pickerTarget = target;
+  _pickerOpener = document.activeElement;
   document.getElementById("token-picker-modal").classList.remove("hidden");
-  document.getElementById("token-search").value = "";
+  const search = document.getElementById("token-search");
+  search.value = "";
   renderTokenList();
   refreshPickerBalances();
+  search.focus(); // keyboard users start inside the picker, not behind it
 }
 
 function closeTokenPicker(e) {
   if (e.target.id === "token-picker-modal") closeTokenPickerDirect();
 }
 function closeTokenPickerDirect() {
-  document.getElementById("token-picker-modal").classList.add("hidden");
+  const modal = document.getElementById("token-picker-modal");
+  if (modal.classList.contains("hidden")) return;
+  modal.classList.add("hidden");
+  // Back to the button that opened it, if it is still on the page.
+  if (_pickerOpener && document.contains(_pickerOpener)) _pickerOpener.focus();
+  _pickerOpener = null;
 }
+
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const modal = document.getElementById("token-picker-modal");
+  if (modal && !modal.classList.contains("hidden")) closeTokenPickerDirect();
+});
 
 async function refreshPickerBalances() {
   if (!userAddress) return;

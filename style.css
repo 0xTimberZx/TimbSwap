@@ -150,7 +150,11 @@ body { padding-top: 60px; }
   padding: 6px;
   z-index: 200;
 }
-.nav-group:hover .nav-dropdown { display: flex; flex-direction: column; }
+.nav-group:hover .nav-dropdown,
+.nav-group:focus-within .nav-dropdown,
+.nav-group.open .nav-dropdown { display: flex; flex-direction: column; }
+/* Escape closes the menu while focus stays on its button (config.js). */
+.nav-group.esc-closed .nav-dropdown { display: none; }
 
 .nav-dropdown a {
   padding: 8px 12px;
@@ -287,6 +291,7 @@ body { padding-top: 60px; }
 .wallet-menu-item:hover:not(:disabled) { color: var(--text); background: var(--bg3); }
 .wallet-menu-item:disabled { opacity: 0.5; cursor: default; }
 .wallet-menu-item.danger:hover:not(:disabled) { color: #ff5c5c; }
+:root[data-theme="light"] .wallet-menu-item.danger:hover:not(:disabled) { color: #b42318; } /* #ff5c5c is 2.6:1 on light --bg3 */
 
 .hidden { display: none !important; }
 

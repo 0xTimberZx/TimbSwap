@@ -373,6 +373,7 @@
 }
 .token-drop-item:hover { background: var(--bg3); color: var(--text); }
 .token-drop-item.selected { color: var(--green-text); }
+.token-drop-item:focus-visible { outline: 2px solid var(--green-text); outline-offset: -2px; background: var(--bg3); color: var(--text); }
 
 /* ─── Extra Rounds ───────────────────────────────────────────────────────── */
 .extra-rounds-wrap { margin-bottom: 14px; }
@@ -861,6 +862,11 @@
   text-align: left;
 }
 .replace-warn-body strong { color: #ffb84a; }
+/* Light theme: #ffb84a is 1.7:1 on white; the dark amber clears AA. */
+:root[data-theme="light"] .replace-warn-icon,
+:root[data-theme="light"] .replace-warn-body strong,
+:root[data-theme="light"] .status-cancelled,
+:root[data-theme="light"] .status-refundable { color: var(--amber-text); }
 .replace-warn-dontshow {
   display: flex;
   align-items: center;

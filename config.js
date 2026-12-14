@@ -54,6 +54,50 @@ const NET_LABEL  = NET_IS_MAINNET ? "Arb One" : "Arb Sepolia";
   });
 })();
 
+// ─── Header nav dropdowns: keyboard and click ────────────────────────────────
+// CSS opens a dropdown on hover and whenever focus is inside its group, so Tab
+// reaches every link. A click on the button toggles it (touch, and browsers that
+// don't focus buttons on click), Escape closes it and returns focus to the
+// button, and aria-expanded follows what is shown.
+(function navDropdowns() {
+  if (typeof document === "undefined") return;
+  function wire() {
+    document.querySelectorAll(".nav-group").forEach(g => {
+      const btn = g.querySelector(".nav-group-btn");
+      const menu = g.querySelector(".nav-dropdown");
+      if (!btn || !menu || g.dataset.navWired) return;
+      g.dataset.navWired = "1";
+      btn.setAttribute("aria-haspopup", "true");
+      btn.setAttribute("aria-expanded", "false");
+      const sync = () => btn.setAttribute("aria-expanded",
+        String(!g.classList.contains("esc-closed") && (g.classList.contains("open") || g.contains(document.activeElement))));
+      btn.addEventListener("click", () => {
+        // First click pins it open; a second click closes it even though the
+        // button keeps focus (esc-closed outranks hover and focus-within).
+        if (g.classList.contains("open")) { g.classList.remove("open"); g.classList.add("esc-closed"); }
+        else { g.classList.remove("esc-closed"); g.classList.add("open"); }
+        sync();
+      });
+      g.addEventListener("focusin", () => { sync(); });
+      g.addEventListener("focusout", e => {
+        if (g.contains(e.relatedTarget)) return;
+        g.classList.remove("open", "esc-closed");
+        btn.setAttribute("aria-expanded", "false");
+      });
+      g.addEventListener("mouseleave", () => { g.classList.remove("esc-closed"); });
+      g.addEventListener("keydown", e => {
+        if (e.key !== "Escape") return;
+        g.classList.remove("open");
+        g.classList.add("esc-closed");
+        btn.focus();
+        sync();
+      });
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+  else wire();
+})();
+
 // ─── Capped beta: TIMBS not yet in circulation ───────────────────────────────
 // The beta runs ETH-only (dev-docs/BETA_ETH_ONLY.md): TIMBS is deployed but not
 // distributed, so every TIMBS surface stays hidden until this flips to true.
@@ -127,7 +171,7 @@ const SITE_ROOT = (function () {
 // so bumping this one string is what makes browsers and the CDN pick up a
 // new version of those files — GitHub Pages serves them with a 10-minute
 // max-age that Cloudflare honours. Bump on every change to either file.
-window.ASSET_VER = "20261113a";
+window.ASSET_VER = "20261214a";
 
 // Resolve a root-absolute site path ("/compete/") against SITE_ROOT, so JS
 // navigation works on sub-path hosting too. Anything else passes through.

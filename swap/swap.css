@@ -332,6 +332,7 @@
   transition: background 0.12s;
 }
 .token-row:hover { background: var(--bg3); }
+.token-row:focus-visible { outline: 2px solid var(--green-text); outline-offset: -2px; background: var(--bg3); }
 
 .token-logo {
   width: 36px;

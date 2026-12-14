@@ -648,9 +648,16 @@ function renderTokenDropdown() {
   dropdown.innerHTML = "";
   eligibleTokens.forEach(t => {
     const item = document.createElement("div");
-    item.className = "token-drop-item" + (t.symbol === selectedToken.symbol ? " selected" : "");
+    const isSel = t.symbol === selectedToken.symbol;
+    item.className = "token-drop-item" + (isSel ? " selected" : "");
     item.textContent = t.symbol;
+    item.tabIndex = 0;
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-selected", String(isSel));
     item.onclick = () => selectEntryToken(t);
+    item.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectEntryToken(t); }
+    };
     dropdown.appendChild(item);
   });
 }
@@ -658,7 +665,12 @@ function renderTokenDropdown() {
 function selectEntryToken(token) {
   selectedToken = token;
   document.getElementById("selected-token-label").textContent = token.symbol;
-  document.getElementById("token-dropdown").classList.add("hidden");
+  const dd = document.getElementById("token-dropdown");
+  const hadFocus = dd.contains(document.activeElement);
+  dd.classList.add("hidden");
+  const tsb = document.getElementById("token-select-btn");
+  tsb?.setAttribute("aria-expanded", "false");
+  if (hadFocus) tsb?.focus(); // don't strand keyboard focus on a hidden option
   renderTokenDropdown();
   updateCostDisplay();
   refreshEntryBalance();
@@ -703,15 +715,40 @@ function toggleTokenDropdown() {
     selectEntryToken(next);
     return;
   }
-  document.getElementById("token-dropdown").classList.toggle("hidden");
+  const dd = document.getElementById("token-dropdown");
+  dd.classList.toggle("hidden");
+  const open = !dd.classList.contains("hidden");
+  document.getElementById("token-select-btn")?.setAttribute("aria-expanded", String(open));
+  // Keyboard users land on the current choice instead of behind the list.
+  if (open) (dd.querySelector(".token-drop-item.selected") || dd.querySelector(".token-drop-item"))?.focus();
+}
+
+// Escape closes the entry-token list and returns focus to its button.
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const dd = document.getElementById("token-dropdown");
+  if (!dd || dd.classList.contains("hidden")) return;
+  dd.classList.add("hidden");
+  const btn = document.getElementById("token-select-btn");
+  btn?.setAttribute("aria-expanded", "false");
+  btn?.focus();
+});
+
+function closeTokenDropdown() {
+  document.getElementById("token-dropdown")?.classList.add("hidden");
+  document.getElementById("token-select-btn")?.setAttribute("aria-expanded", "false");
 }
 
 document.addEventListener("click", (e) => {
   const wrap = document.getElementById("token-select-btn")?.closest(".token-select-wrap");
-  if (wrap && !wrap.contains(e.target)) {
-    document.getElementById("token-dropdown")?.classList.add("hidden");
-  }
+  if (wrap && !wrap.contains(e.target)) closeTokenDropdown();
 });
+
+// Tabbing out of the list closes it, like a click outside.
+document.getElementById("token-select-btn")?.closest(".token-select-wrap")
+  ?.addEventListener("focusout", (e) => {
+    if (!e.relatedTarget || !e.currentTarget.contains(e.relatedTarget)) closeTokenDropdown();
+  });
 
 // ─── Extra Rounds ─────────────────────────────────────────────────────────────
 
