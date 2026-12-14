@@ -62,10 +62,66 @@ function formatApr(aprBps) {
   // card. Test the display cap on the BigNumber first, before converting.
   const capBps = ethers.BigNumber.from(APR_DISPLAY_CAP_PCT * 100); // 10,000% = 1,000,000 bps
   if (aprBps.gte(capBps)) {
-    return ">" + APR_DISPLAY_CAP_PCT.toLocaleString("en-US") + "% APR";
+    return ">" + APR_DISPLAY_CAP_PCT.toLocaleString("en-US") + "% est. APR";
   }
   const pct = aprBps.toNumber() / 100;
-  return pct.toLocaleString("en-US", { maximumFractionDigits: 1 }) + "% APR";
+  return pct.toLocaleString("en-US", { maximumFractionDigits: 1 }) + "% est. APR";
+}
+
+// LP pricing for the APR badges. The contracts' APR views (TimbFarm
+// estimatedEmissionsAPR, TimbBoostFarm estimatedPoolAPR) divide yearly TIMBS
+// rewards by the RAW number of LP tokens staked, and TimbBoostFarm's NatSpec
+// says the frontend converts. An LP token is not worth 1 TIMBS (a TIMBS/ETH LP
+// token is worth about 2 x sqrt(TIMBS per ETH) TIMBS), so the raw figure can be
+// off by orders of magnitude. Here the stake is valued in TIMBS from the
+// pair's reserves: directly for a pair with a TIMBS side, via the TIMBS/ETH
+// pair for a pair with a WETH side; any other pair has no price and shows "—".
+const PAIR_VALUE_ABI = [
+  "function token0() external view returns (address)",
+  "function token1() external view returns (address)",
+  "function getReserves() external view returns (uint112 reserve0, uint112 reserve1, uint32 blockTimestampLast)",
+  "function totalSupply() external view returns (uint256)"
+];
+const YEAR_SECONDS = 365 * 24 * 60 * 60;
+
+async function pairState(addr) {
+  const p = new ethers.Contract(addr, PAIR_VALUE_ABI, readProv());
+  const [t0, t1, r, supply] = await Promise.all([p.token0(), p.token1(), p.getReserves(), p.totalSupply()]);
+  const reserveOf = (token) => {
+    const t = (token || "").toLowerCase();
+    if (t === t0.toLowerCase()) return r.reserve0;
+    if (t === t1.toLowerCase()) return r.reserve1;
+    return null;
+  };
+  return { reserveOf, supply };
+}
+
+// TIMBS value (wei) of `lpAmount` of pair `lpAddr`, or null when unpriceable.
+async function lpValueInTimbs(lpAddr, lpAmount) {
+  const pair = await pairState(lpAddr);
+  if (pair.supply.isZero()) return null;
+  const rTimbs = pair.reserveOf(ADDRESSES.TIMBSToken);
+  if (rTimbs) return rTimbs.mul(2).mul(lpAmount).div(pair.supply);
+  const rWeth = pair.reserveOf(ADDRESSES.WETH);
+  if (!rWeth || !ADDRESSES.TimbsEthPair) return null;
+  const ref = await pairState(ADDRESSES.TimbsEthPair);
+  const refTimbs = ref.reserveOf(ADDRESSES.TIMBSToken);
+  const refWeth  = ref.reserveOf(ADDRESSES.WETH);
+  if (!refTimbs || !refWeth || refWeth.isZero()) return null;
+  return rWeth.mul(2).mul(lpAmount).div(pair.supply).mul(refTimbs).div(refWeth);
+}
+
+// APR (bps) of `annualTimbs` (wei/yr) paid to `totalStaked` LP of `lpAddr`,
+// valued in TIMBS. null when the stake can't be priced (caller shows "—").
+async function lpAprBps(annualTimbs, lpAddr, totalStaked) {
+  if (totalStaked.isZero()) return ethers.BigNumber.from(0);
+  try {
+    const value = await lpValueInTimbs(lpAddr, totalStaked);
+    if (!value || value.isZero()) return null;
+    return annualTimbs.mul(10000).div(value);
+  } catch {
+    return null;
+  }
 }
 
 // Farm amount formatting: keep columns narrow but readable. A triple-digit
@@ -125,7 +181,14 @@ async function loadPool(pool) {
     const total = res[0], apr = res[1];
 
     document.getElementById(pool + "-total").textContent = fmtStake(total);
-    document.getElementById(pool + "-apr").textContent = formatApr(apr);
+    // Staking compares TIMBS with TIMBS, so its on-chain APR stands; the LP
+    // farm's is re-priced (see lpAprBps).
+    let aprShown = apr;
+    if (pool === "farm") {
+      const rate = await contract.rewardRatePerSecond().catch(() => null);
+      aprShown = rate ? await lpAprBps(rate.mul(YEAR_SECONDS), cfg.token, total) : null;
+    }
+    document.getElementById(pool + "-apr").textContent = aprShown ? formatApr(aprShown) : "— est. APR";
 
     // Emissions status — a Synthetix-style period, so rewards stop the moment
     // block.timestamp >= periodFinish even though APR keeps printing the last
@@ -197,7 +260,7 @@ async function refreshEmit(pool, contract) {
     if (aprEl) aprEl.classList.remove("apr-paused");
   } else {
     el.classList.add("is-ended");
-    if (val) val.textContent = end === 0 ? "not started" : `⚠ ended ${fmtDur(now - end)} ago — needs refunding`;
+    if (val) val.textContent = end === 0 ? "not started" : `⚠ rewards ended ${fmtDur(now - end)} ago — waiting for new funding`;
     if (aprEl) { aprEl.textContent = "Paused"; aprEl.classList.add("apr-paused"); }
   }
 }
@@ -285,11 +348,11 @@ async function loadBoost() {
   const poolsEl  = document.getElementById("boost-pools");
 
   // Deferred by plan (config.js BOOST_FARMS_OPEN): boosted farms open after
-  // the airdrop launch campaign ends. Show the heading with a notice and skip
+  // a later launch phase. Show the heading with a notice and skip
   // the contract reads so nothing here looks stakeable.
   if (!window.BOOST_FARMS_OPEN) {
     if (statusEl) {
-      statusEl.textContent = "Not open yet — boosted farms start after the airdrop launch campaign ends. Until then, TIMBS staking and the TIMBS/ETH farm above are the emission seats; adding liquidity to any pair stays permissionless.";
+      statusEl.textContent = "Not open yet. Until then, TIMBS staking and the TIMBS/ETH farm above are the reward pools; adding liquidity to any pair stays permissionless.";
       statusEl.className = "boost-status";
     }
     if (poolsEl) { poolsEl.innerHTML = ""; delete poolsEl.dataset.built; }
@@ -387,10 +450,15 @@ function boostPoolShell(pid) {
 async function refreshBoostPool(boost, pid, totalWeight, windowOpen = true) {
   try {
     const info = await boost.poolInfo(pid);
-    const [name, apr] = await Promise.all([
+    const [name, rate] = await Promise.all([
       pairName(info.lpToken),
-      boost.estimatedPoolAPR(pid).catch(() => ethers.BigNumber.from(0))
+      boost.rewardRatePerSecond().catch(() => null)
     ]);
+    // Same formula as estimatedPoolAPR, but over the stake's TIMBS value
+    // instead of raw LP units (see lpAprBps).
+    const apr = (rate && !totalWeight.isZero() && !info.totalStaked.isZero())
+      ? await lpAprBps(rate.mul(YEAR_SECONDS).mul(info.weight).div(totalWeight), info.lpToken, info.totalStaked)
+      : null;
 
     document.getElementById(`boost-${pid}-name`).textContent  = name + " LP";
     // When the emission window is closed, boost emissions are 0 — so the APR
@@ -403,7 +471,7 @@ async function refreshBoostPool(boost, pid, totalWeight, windowOpen = true) {
     // so any nonzero stake shows its true (capped) APR.
     document.getElementById(`boost-${pid}-apr`).textContent   = info.paused
       ? "paused"
-      : (!windowOpen ? "0.0% APR" : (info.totalStaked.isZero() ? "New" : formatApr(apr)));
+      : (!windowOpen ? "0.0% est. APR" : (info.totalStaked.isZero() ? "New" : (apr ? formatApr(apr) : "— est. APR")));
     document.getElementById(`boost-${pid}-total`).textContent = fmtStake(info.totalStaked);
     document.getElementById(`boost-${pid}-weight`).textContent = info.paused
       ? "—"
