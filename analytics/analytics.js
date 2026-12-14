@@ -63,7 +63,7 @@ async function txFrom(hash) {
   return null;
 }
 
-// TimbYieldVault — ticket capital earns yield for the prize pot.
+// TimbYieldVault — ticket weight draws a treasury-funded yield into the prize pot.
 const YV_ABI = [
   "function previewAccrued() external view returns (uint256)",
   "function reserve() external view returns (uint256)",
@@ -263,7 +263,7 @@ async function loadLiveMetrics() {
     // stops yielding (its vault registration is removed), but its principal
     // carries onto the replacement and keeps farming there, so there's always
     // exactly one yielding principal per wallet.
-    if (earningWeight) set("m-entries-sub", `${fmt(earningWeight, 18, 4)} ETH-eq yield farming`);
+    if (earningWeight) set("m-entries-sub", `${fmt(earningWeight, 18, 4)} ETH-eq weight adding yield to the pot`);
 
     DebugHub.logCheckpoint("Analytics:Metrics Loaded", "pass");
   } catch (e) {
