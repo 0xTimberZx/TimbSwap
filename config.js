@@ -1238,7 +1238,9 @@ async function queryFilterWindow(contract, filter, currentBlock, windowBlocks) {
   let lastErr = null;
   for (const f of [1, 0.25, 0.05]) {
     const from = Math.max(0, head - Math.round(windowBlocks * f));
-    try { return await c.queryFilter(filter, from, head); }
+    // Tag the result with the range it really covers, so a caller that labels
+    // a time span ("last 7 days") can tell when a shrunk fallback answered.
+    try { const evs = await c.queryFilter(filter, from, head); evs.fromBlock = from; evs.toBlock = head; return evs; }
     catch (e) { lastErr = e; }
   }
   throw lastErr;

@@ -121,12 +121,26 @@ let _lastTrades = []; // cached rows so the search box can re-filter without ref
 let _lastLiq = [];
 let _curBlock = null; // head block + calibrated block rate, for "time ago" labels
 let _bps = null;
-const _vol24h = {};   // pair address (lowercased) -> USD swap volume in the last ~24h
+const _vol24h = {};   // pair address (lowercased) -> USD swap volume in the last ~24h (null = unknown)
+// The span the activity scan really covered. queryFilterWindow can fall back to
+// ¼ or 1/20 of the window when an RPC refuses a 7-day getLogs, and a pool's
+// read can fail outright; labels say what was actually read, never "7 days"
+// over 8 hours, and a failed read shows "—", never 0.
+let _windowLabel = "last 7 days";
+let _activityPartial = false;
 let _poolsLoaded = false;    // true once we've rendered pools at least once
 let _activityLoaded = false; // true once we've rendered activity at least once
 // token0/token1 (and their metadata) never change for a pair — read once and
 // reuse across refreshes so each poll only re-reads reserves, not identities.
 const _pairTokens = {};      // pair address -> { t0, t1, m0, m1 }
+
+// "last 7 days" when the full window was read, else the real span, e.g.
+// "last ~2 days" or "last ~8h" (block rate from _bps, blocks per second).
+function spanLabel(blocks, windowBlocks) {
+  if (blocks >= windowBlocks * 0.95 || !_bps) return "last 7 days";
+  const h = Math.max(1, Math.round(blocks / _bps / 3600));
+  return h >= 48 ? `last ~${Math.round(h / 24)} days` : `last ~${h}h`;
+}
 
 async function loadPools() {
   const statusEl = document.getElementById("pools-status");
@@ -243,7 +257,7 @@ function renderPools() {
       <td>${fmtNum(o.baseR, 4)} ${o.baseSym} · ${fmtNum(o.quoteR, 4)} ${o.quoteSym}</td>
       <td>${fmtUsd(p.tvl)}</td>
       <td>${vol24hOf(p)}</td>
-      <td class="td-addr" onclick="window.open('https://arbiscan.io/address/${p.address}','_blank')">${fmtAddr(p.address)}</td>
+      <td class="td-addr" onclick="window.open('${EXPLORER}/address/${p.address}','_blank')">${fmtAddr(p.address)}</td>
     `;
     tbody.appendChild(tr);
   }
@@ -292,12 +306,26 @@ async function loadActivity() {
     const perPool = await Promise.all(_pools.map(async (p) => {
       const pair = contractRO(p.address, PAIR_ABI);
       const [swaps, mints, burns] = await Promise.all([
-        queryFilterWindow(pair, pair.filters.Swap(), currentBlock, windowBlocks).catch(() => []),
-        queryFilterWindow(pair, pair.filters.Mint(), currentBlock, windowBlocks).catch(() => []),
-        queryFilterWindow(pair, pair.filters.Burn(), currentBlock, windowBlocks).catch(() => [])
+        queryFilterWindow(pair, pair.filters.Swap(), currentBlock, windowBlocks).catch(() => null),
+        queryFilterWindow(pair, pair.filters.Mint(), currentBlock, windowBlocks).catch(() => null),
+        queryFilterWindow(pair, pair.filters.Burn(), currentBlock, windowBlocks).catch(() => null)
       ]);
       return { p, swaps, mints, burns };
     }));
+
+    // What was actually covered: the shortest window any read answered with,
+    // and whether any read failed outright.
+    let shortest = windowBlocks, failed = 0, answered = 0;
+    for (const r of perPool) for (const evs of [r.swaps, r.mints, r.burns]) {
+      if (!evs) { failed++; continue; }
+      answered++;
+      if (evs.fromBlock != null && evs.toBlock != null) shortest = Math.min(shortest, evs.toBlock - evs.fromBlock);
+    }
+    _activityPartial = failed > 0;
+    _windowLabel = spanLabel(shortest, windowBlocks);
+    const tradesSub = document.getElementById("ov-trades-sub");
+    if (tradesSub) tradesSub.textContent = _windowLabel + (_activityPartial ? " · some pools unavailable" : "");
+    if (answered === 0) throw new Error("no pool activity could be read");
 
     // ── Recent trades ──
     const vol24hFrom = currentBlock - blocks24h;
@@ -307,6 +335,9 @@ async function loadActivity() {
     const poolAddrs = new Set(_pools.map(x => x.address.toLowerCase()));
     const trades = [];
     for (const { p, swaps } of perPool) {
+      // Unknown when the read failed or covered less than 24h.
+      const volUnknown = !swaps || (swaps.fromBlock != null && swaps.fromBlock > swaps.toBlock - blocks24h);
+      if (!swaps) { _vol24h[p.address.toLowerCase()] = null; continue; }
       let vol = 0; // USD swap volume for this pool over the last ~24h
       for (const ev of swaps) {
         const { amount0In, amount1In, amount0Out, amount1Out, sender, to } = ev.args;
@@ -331,7 +362,7 @@ async function loadActivity() {
         });
         if (usd !== null && ev.blockNumber >= vol24hFrom) vol += usd;
       }
-      _vol24h[p.address.toLowerCase()] = vol;
+      _vol24h[p.address.toLowerCase()] = volUnknown ? null : vol;
     }
     // Volume lives on the pools table — refresh it now that we have fresh numbers.
     if (_poolsLoaded) renderPools();
@@ -346,13 +377,13 @@ async function loadActivity() {
     // ── Recent liquidity ──
     const liq = [];
     for (const { p, mints, burns } of perPool) {
-      for (const ev of mints) {
+      for (const ev of (mints || [])) {
         liq.push({
           block: ev.blockNumber, type: "Add", pair: pairLabel(p), txHash: ev.transactionHash, who: ev.args.sender,
           detail: `${fmtNum(parseFloat(ethers.utils.formatUnits(ev.args.amount0, p.dec0)), 4)} ${p.sym0} + ${fmtNum(parseFloat(ethers.utils.formatUnits(ev.args.amount1, p.dec1)), 4)} ${p.sym1}`
         });
       }
-      for (const ev of burns) {
+      for (const ev of (burns || [])) {
         liq.push({
           block: ev.blockNumber, type: "Remove", pair: pairLabel(p), txHash: ev.transactionHash, who: ev.args.to,
           detail: `${fmtNum(parseFloat(ethers.utils.formatUnits(ev.args.amount0, p.dec0)), 4)} ${p.sym0} + ${fmtNum(parseFloat(ethers.utils.formatUnits(ev.args.amount1, p.dec1)), 4)} ${p.sym1}`
@@ -385,7 +416,7 @@ function renderTrades(rows) {
   const q = (document.getElementById("pool-search")?.value || "").trim().toLowerCase();
   const filtered = rows.filter(r => !q || r.pair.toLowerCase().includes(q));
   if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" class="table-empty">No trades in the last 7 days</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="5" class="table-empty">No trades in the ${_windowLabel}${_activityPartial ? " (some pools unavailable)" : ""}</td></tr>`;
     return;
   }
   tbody.innerHTML = "";
@@ -396,7 +427,7 @@ function renderTrades(rows) {
       <td class="td-pair">${r.pair}</td>
       <td>${r.detail}</td>
       <td>${fmtUsd(r.usd)}</td>
-      <td class="td-addr" onclick="window.open('https://arbiscan.io/address/${r.trader}','_blank')">${fmtAddr(r.trader)}</td>
+      <td class="td-addr" onclick="window.open('${EXPLORER}/address/${r.trader}','_blank')">${fmtAddr(r.trader)}</td>
     `;
     tbody.appendChild(tr);
   }
@@ -408,7 +439,7 @@ function renderLiquidity(rows) {
   const q = (document.getElementById("pool-search")?.value || "").trim().toLowerCase();
   const filtered = rows.filter(r => !q || r.pair.toLowerCase().includes(q));
   if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="5" class="table-empty">No liquidity changes in the last 7 days</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="5" class="table-empty">No liquidity changes in the ${_windowLabel}${_activityPartial ? " (some pools unavailable)" : ""}</td></tr>`;
     return;
   }
   tbody.innerHTML = "";
@@ -419,7 +450,7 @@ function renderLiquidity(rows) {
       <td class="${r.type === "Add" ? "td-in" : "td-out"}">${r.type}</td>
       <td class="td-pair">${r.pair}</td>
       <td>${r.detail}</td>
-      <td class="td-addr" onclick="window.open('https://arbiscan.io/address/${r.who}','_blank')">${fmtAddr(r.who)}</td>
+      <td class="td-addr" onclick="window.open('${EXPLORER}/address/${r.who}','_blank')">${fmtAddr(r.who)}</td>
     `;
     tbody.appendChild(tr);
   }
