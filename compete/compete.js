@@ -1208,7 +1208,7 @@ function renderTicketRow(t, displayStatus, opts) {
   if (canReclaim)                      hint = ` · from a previous game · reclaim your deposit`;
   else if (canCancel)                  hint = ` · withdrawable until R${playRound} starts`;
   else if (carriedOver)                hint = ` · carried from a prior game · locked in, refundable after R${lastRound}`;
-  else if (raw === 1 && !expired)      hint = ` · earning yield for the pool`;
+  else if (raw === 1 && !expired)      hint = ` · adding yield to the pot`;
   else if (canRefund)                  hint = ` · principal refundable now`;
   else if ((raw === 0 || raw === 1) && expired && t.escrowAmount.isZero()) hint = ` · expired · no deposit to refund`;
   else if ((raw === 0 || raw === 1) && expired && !inWindow) hint = ` · refund window closed`;
