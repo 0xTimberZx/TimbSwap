@@ -7,21 +7,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Protocol — TimbSwap</title>
-  <meta name="description" content="Vote on TimbSwap protocol proposals, or hunt the testnet bug bounty — two ways to shape and secure the protocol." />
+  <meta name="description" content="Hunt the TimbSwap bug bounty: USDT rewards for responsibly disclosed vulnerabilities." />
   <link rel="canonical" href="https://timbswap.xyz/gov/" />
   <meta name="theme-color" content="#0b0f14" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="TimbSwap" />
   <meta property="og:title" content="Protocol — TimbSwap" />
-  <meta property="og:description" content="Vote on protocol proposals, or hunt the testnet bug bounty." />
+  <meta property="og:description" content="Hunt the TimbSwap bug bounty: USDT rewards for responsibly disclosed vulnerabilities." />
   <meta property="og:url" content="https://timbswap.xyz/gov/" />
   <meta property="og:image" content="https://timbswap.xyz/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Protocol — TimbSwap" />
-  <meta name="twitter:description" content="Vote on protocol proposals, or hunt the testnet bug bounty." />
+  <meta name="twitter:description" content="Hunt the TimbSwap bug bounty: USDT rewards for responsibly disclosed vulnerabilities." />
   <meta name="twitter:image" content="https://timbswap.xyz/og.png" />
   <link rel="preload" href="../assets/fonts/SpaceGrotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261212" />
@@ -177,7 +177,7 @@
   <div class="gov-page">
 
     <h1 class="page-h1">Protocol</h1>
-    <p class="page-sub">Secure TimbSwap: hunt the <span data-net="sepolia">testnet bug bounty</span><span data-net="mainnet">bug bounty</span>. On-chain voting opens once governance ships.</p>
+    <p class="page-sub">Secure TimbSwap: hunt the <span data-net="sepolia">testnet bug bounty</span><span data-net="mainnet">bug bounty</span>. Governance voting is not open yet.</p>
 
     <!-- Voting tab removed 2026-09-27 (bounty report TS-001): there is no governance
          contract deployed yet; the configured address was a deprecated router.
@@ -263,7 +263,7 @@
               <li><strong>DEX core</strong> — TimbSwapFactory, TimbSwapRouter, the TIMBS/WETH pair.</li>
               <li><strong>Prize game</strong> — TimbPrize, GameRegistry, PrizeEscrow, VRFEntropy, EligibleTokenRegistry.</li>
               <li><strong>Token &amp; incentives</strong> — TIMBSToken, TimbStaking, TimbFarm, TimbBoostFarm, TimbLockVault, TimbYieldVault, TimbTreasury.</li>
-              <li><strong>Governance</strong> — TimbGovernance, TimelockController.</li>
+              <li><strong>Governance</strong> — TimbGovernance (deployed; voting not open). TimelockController joins scope when it is deployed at the TIMBS launch.</li>
               <li>A frontend bug that can <strong>misdirect or drain funds</strong> (wrong address in <code>config.js</code>, an unbounded approval, chain/network confusion).</li>
             </ul>
           </div>
