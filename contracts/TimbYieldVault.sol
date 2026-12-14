@@ -22,7 +22,7 @@ import {IGameClock, GameClocked} from "./GameClock.sol";
  *     reserve runs dry, accrual simply pauses — principal is never touched.
  *   - Accrued yield goes to ONE destination: the prize pot. Depositors get
  *     their principal back plus a chance at the pot — never the yield
- *     directly. That's what keeps it a lottery, not a savings account.
+ *     directly. The yield funds prizes; it is never paid out as interest.
  *   - Funded by the Treasury / owner from protocol fee revenue (fund() or a
  *     plain ETH send). Rate is governance-set.
  *
