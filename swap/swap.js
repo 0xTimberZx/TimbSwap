@@ -362,16 +362,14 @@ function makeRowKeyboardSelectable(row, label, choose) {
   };
 }
 
-let _pickerOpener = null;
+// Focus (into the search box, held inside, back to the opener) and Escape are
+// handled by the shared dialog helper in config.js.
 function openTokenPicker(target) {
   pickerTarget = target;
-  _pickerOpener = document.activeElement;
   document.getElementById("token-picker-modal").classList.remove("hidden");
-  const search = document.getElementById("token-search");
-  search.value = "";
+  document.getElementById("token-search").value = "";
   renderTokenList();
   refreshPickerBalances();
-  search.focus(); // keyboard users start inside the picker, not behind it
 }
 
 function closeTokenPicker(e) {
@@ -381,16 +379,7 @@ function closeTokenPickerDirect() {
   const modal = document.getElementById("token-picker-modal");
   if (modal.classList.contains("hidden")) return;
   modal.classList.add("hidden");
-  // Back to the button that opened it, if it is still on the page.
-  if (_pickerOpener && document.contains(_pickerOpener)) _pickerOpener.focus();
-  _pickerOpener = null;
 }
-
-document.addEventListener("keydown", (e) => {
-  if (e.key !== "Escape") return;
-  const modal = document.getElementById("token-picker-modal");
-  if (modal && !modal.classList.contains("hidden")) closeTokenPickerDirect();
-});
 
 async function refreshPickerBalances() {
   if (!userAddress) return;

@@ -98,6 +98,139 @@ const NET_LABEL  = NET_IS_MAINNET ? "Arb One" : "Arb Sepolia";
   else wire();
 })();
 
+// ─── Dialogs and menus: keyboard focus ───────────────────────────────────────
+// One helper for every overlay and pop-up menu on the site. Each is bound once
+// and watched for its own open/closed class, so the pages' existing open and
+// close functions stay as they are. While a binding is open:
+//   - focus moves into it (a chosen element, else the first control);
+//   - Escape runs the page's own close function;
+//   - modal overlays keep Tab inside; menus close when focus moves elsewhere;
+//   - on close, focus goes back to whatever opened it (only if focus would
+//     otherwise be lost: inside the closed element or on the page body);
+//   - menu buttons carry aria-expanded, dialog openers aria-haspopup="dialog".
+// The email sign-in sheet (assets/email-login.js) manages its own focus.
+(function dialogFocus() {
+  if (typeof document === "undefined") return;
+  const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,iframe,[tabindex]:not([tabindex="-1"])';
+  const visible = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+  const focusables = (root) => [...root.querySelectorAll(FOCUSABLE)].filter(visible);
+  const sheetOpen = () => !!document.querySelector(".tsheet-backdrop:not(.hidden)");
+
+  // What the user last pressed or tapped: the opener for overlays that several
+  // buttons can open (and for Safari, which doesn't focus buttons on click).
+  let lastActivator = null, lastAt = 0;
+  const note = (e) => { const t = e.target && e.target.closest && e.target.closest(FOCUSABLE); if (t) { lastActivator = t; lastAt = Date.now(); } };
+  document.addEventListener("pointerdown", note, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") note(e); }, true);
+
+  const stack = []; // open bindings, topmost last
+
+  function bind(b) {
+    const root = b.root;
+    if (!root || root.dataset.focusBound) return;
+    root.dataset.focusBound = "1";
+    if (b.opener && b.menu) {
+      b.opener.setAttribute("aria-expanded", "false");
+      if (root.id) b.opener.setAttribute("aria-controls", root.id);
+    }
+    let wasOpen = false, returnTo = null, focusMoving = false;
+    const entry = { b, root };
+    function sync() {
+      const now = !!b.isOpen();
+      if (now === wasOpen) return;
+      wasOpen = now;
+      if (b.opener && b.menu) b.opener.setAttribute("aria-expanded", String(now));
+      const act = document.activeElement;
+      if (now) {
+        returnTo = b.opener
+          || (Date.now() - lastAt < 1500 && lastActivator && !root.contains(lastActivator) ? lastActivator : null)
+          || (act && act !== document.body && !root.contains(act) ? act : null);
+        stack.push(entry);
+        if (!root.contains(act)) {
+          let t = b.initial ? root.querySelector(b.initial) : null;
+          if (!visible(t)) t = focusables(root)[0];
+          if (t) t.focus();
+        }
+      } else {
+        const i = stack.indexOf(entry);
+        if (i >= 0) stack.splice(i, 1);
+        // focusMoving: closed by focus going elsewhere. During that focusout the
+        // new element isn't focused yet, so "focus lost" would be a false read.
+        if (!focusMoving && returnTo && document.contains(returnTo) && visible(returnTo)
+            && (!act || act === document.body || root.contains(act))) returnTo.focus({ preventScroll: true });
+        returnTo = null; focusMoving = false;
+      }
+    }
+    new MutationObserver(sync).observe(b.watch || root, { attributes: true, attributeFilter: ["class", "hidden", "style"] });
+    // Menus: tabbing (or clicking) to a control outside closes them. A click on
+    // a non-focusable spot inside gives no relatedTarget, so it is ignored.
+    if (!b.modal) root.addEventListener("focusout", (e) => {
+      const to = e.relatedTarget;
+      if (!wasOpen || !to || root.contains(to) || (b.opener && b.opener.contains(to))) return;
+      focusMoving = true;
+      b.close();
+    });
+    // Menus follow visual order wherever they sit in the page (the swap settings
+    // panel comes after the Swap/Liquidity tabs): Tab from the open menu's button
+    // goes to its first item, Shift+Tab from the first item back to the button.
+    if (!b.modal && b.opener) {
+      b.opener.addEventListener("keydown", (e) => {
+        if (e.key !== "Tab" || e.shiftKey || !wasOpen) return;
+        const first = focusables(root)[0];
+        if (first) { e.preventDefault(); first.focus(); }
+      });
+      root.addEventListener("keydown", (e) => {
+        if (e.key !== "Tab" || !e.shiftKey || document.activeElement !== focusables(root)[0]) return;
+        e.preventDefault(); b.opener.focus();
+      });
+    }
+    sync();
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const top = stack[stack.length - 1];
+    if (!top || sheetOpen()) return; // the email sheet sits above everything
+    if (e.key === "Escape") { e.preventDefault(); top.b.close(); return; }
+    if (e.key !== "Tab" || !top.b.modal) return;
+    const list = focusables(top.root);
+    if (!list.length) { e.preventDefault(); return; }
+    const i = list.indexOf(document.activeElement);
+    if (i === -1 || (e.shiftKey && i === 0) || (!e.shiftKey && i === list.length - 1)) {
+      e.preventDefault();
+      (e.shiftKey ? list[list.length - 1] : list[0]).focus();
+    }
+  });
+
+  function wire() {
+    const $ = (s) => document.querySelector(s);
+    const hidden = (el) => el.classList.contains("hidden");
+    const nav = $("#mobile-nav"), wi = $("#wallet-info"), sp = $("#settings-panel");
+    if (nav) bind({ root: nav, opener: $(".nav-hamburger"), menu: true,
+      isOpen: () => nav.classList.contains("open"), close: () => nav.classList.remove("open") });
+    if (wi) bind({ root: wi.querySelector(".wallet-dropdown"), watch: wi, opener: wi.querySelector(".wallet-menu-btn"), menu: true,
+      isOpen: () => wi.classList.contains("open") && !hidden(wi), close: () => wi.classList.remove("open") });
+    if (sp) bind({ root: sp, opener: $(".settings-btn"), menu: true, initial: ".slip-btn.slip-active",
+      isOpen: () => !hidden(sp), close: () => sp.classList.add("hidden") });
+    const tp = $("#token-picker-modal");
+    if (tp) {
+      document.querySelectorAll('[onclick*="openTokenPicker"]').forEach((o) => o.setAttribute("aria-haspopup", "dialog"));
+      bind({ root: tp, modal: true, initial: "#token-search",
+        isOpen: () => !hidden(tp), close: () => window.closeTokenPickerDirect && window.closeTokenPickerDirect() });
+    }
+    const ht = $("#howto-overlay");
+    if (ht) {
+      $("#banner-text")?.setAttribute("aria-haspopup", "dialog");
+      bind({ root: ht, modal: true, initial: ".howto-close",
+        isOpen: () => !hidden(ht), close: () => window.closeHowTo && window.closeHowTo() });
+    }
+    const rw = $("#replace-warn-overlay");
+    if (rw) bind({ root: rw, modal: true, initial: ".replace-warn-card", // read the warning first
+      isOpen: () => !hidden(rw), close: () => window.dismissReplaceWarning && window.dismissReplaceWarning() });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire);
+  else wire();
+})();
+
 // ─── Capped beta: TIMBS not yet in circulation ───────────────────────────────
 // The beta runs ETH-only (dev-docs/BETA_ETH_ONLY.md): TIMBS is deployed but not
 // distributed, so every TIMBS surface stays hidden until this flips to true.
@@ -171,7 +304,7 @@ const SITE_ROOT = (function () {
 // so bumping this one string is what makes browsers and the CDN pick up a
 // new version of those files — GitHub Pages serves them with a 10-minute
 // max-age that Cloudflare honours. Bump on every change to either file.
-window.ASSET_VER = "20261214c";
+window.ASSET_VER = "20261214d";
 
 // Resolve a root-absolute site path ("/compete/") against SITE_ROOT, so JS
 // navigation works on sub-path hosting too. Anything else passes through.

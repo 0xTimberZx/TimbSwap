@@ -301,12 +301,12 @@
   </div>
 
   <div id="token-picker-modal" class="modal-overlay hidden" onclick="closeTokenPicker(event)">
-    <div class="modal-card">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="token-picker-title">
       <div class="modal-header">
-        <span class="modal-title">Select Token</span>
-        <button class="modal-close" onclick="closeTokenPickerDirect()">✕</button>
+        <span class="modal-title" id="token-picker-title">Select Token</span>
+        <button class="modal-close" onclick="closeTokenPickerDirect()" aria-label="Close">✕</button>
       </div>
-      <input id="token-search" class="token-search" placeholder="Search name or paste address…" oninput="filterTokens()" />
+      <input id="token-search" class="token-search" aria-label="Search tokens" placeholder="Search name or paste address…" oninput="filterTokens()" />
       <div id="token-list" class="token-list"></div>
       <p class="token-picker-warn">⚠ Anyone can deploy a token using any name or symbol. Details shown are read live from the contract — always verify the address before you trust or trade it.</p>
     </div>
@@ -329,7 +329,7 @@
   </footer>
 
   <script>document.write('<script src="../config.js?t=' + Date.now() + '"><\/script>');</script> 
-  <script src="swap.js?v=20261214e"></script>
+  <script src="swap.js?v=20261214f"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
   <script src="influence.js?v=20261214a"></script>

@@ -1324,13 +1324,35 @@ a.tsheet-link { display: inline-block; }
       h("button", { class: "tsheet-close", type: "button", "aria-label": "Close", onclick: () => close(null) }, "×"),
       _title, _body);
     _sheet = h("div", { class: "tsheet-backdrop hidden", onclick: (e) => { if (e.target === _sheet) close(null); } }, card);
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && _sheet && !_sheet.classList.contains("hidden")) close(null); });
+    document.addEventListener("keydown", (e) => {
+      if (!_sheet || _sheet.classList.contains("hidden")) return;
+      if (e.key === "Escape") { close(null); return; }
+      if (e.key !== "Tab") return;
+      // Modal: Tab and Shift+Tab cycle inside the card instead of reaching the page behind.
+      const list = [..._sheet.querySelectorAll(SHEET_FOCUSABLE)].filter(sheetVisible);
+      if (!list.length) { e.preventDefault(); return; }
+      const i = list.indexOf(document.activeElement);
+      if (i === -1 || (e.shiftKey && i === 0) || (!e.shiftKey && i === list.length - 1)) {
+        e.preventDefault();
+        (e.shiftKey ? list[list.length - 1] : list[0]).focus();
+      }
+    });
     document.body.appendChild(_sheet);
   }
 
   // Open the sheet with a title; resolves with whatever close() is given.
+  // Where focus goes back to when the sheet closes: whatever had it when the
+  // sheet appeared (the Connect button, a page's Submit, the wallet menu).
+  const SHEET_FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select,textarea,iframe,[tabindex]:not([tabindex="-1"])';
+  const sheetVisible = (el) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden";
+  let _opener = null;
+
   function open(title) {
     mount();
+    if (_sheet.classList.contains("hidden")) {
+      const a = document.activeElement;
+      _opener = a && a !== document.body && !_sheet.contains(a) ? a : null;
+    }
     _title.textContent = title;
     _body.replaceChildren();
     _sheet.classList.remove("hidden");
@@ -1340,6 +1362,12 @@ a.tsheet-link { display: inline-block; }
   function close(value) {
     if (!_sheet) return;
     _sheet.classList.add("hidden");
+    // Only when focus would otherwise be lost (inside the hidden sheet, or nowhere).
+    const a = document.activeElement;
+    if (_opener && document.contains(_opener) && sheetVisible(_opener) && (!a || a === document.body || _sheet.contains(a))) {
+      try { _opener.focus({ preventScroll: true }); } catch (_e) {}
+    }
+    _opener = null;
     const fn = _onClose; _onClose = null;
     if (fn) fn(value);
   }

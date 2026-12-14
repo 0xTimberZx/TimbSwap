@@ -862,6 +862,8 @@
   text-align: left;
 }
 .replace-warn-body strong { color: #ffb84a; }
+/* The card takes focus on open so the warning is read first; it is not a control, so no ring. */
+.replace-warn-card:focus { outline: none; }
 /* Light theme: #ffb84a is 1.7:1 on white; the dark amber clears AA. */
 :root[data-theme="light"] .replace-warn-icon,
 :root[data-theme="light"] .replace-warn-body strong,
