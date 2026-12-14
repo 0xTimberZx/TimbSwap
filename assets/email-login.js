@@ -1209,7 +1209,8 @@
 .tsheet-backdrop {
   --ts-bg: var(--bg, #0b0f14); --ts-bg2: var(--bg2, #111820); --ts-bg3: var(--bg3, #1a2330);
   --ts-border: var(--border, #1e2d3d); --ts-green: var(--green, #14f195);
-  --ts-text: var(--text, #e2e8f0); --ts-text-2: var(--text-2, #8ca3bf); --ts-text-3: var(--text-3, #4a6278);
+  --ts-green-text: var(--green-text, var(--ts-green)); /* text on sheet surfaces; --green is a fill colour (3.4:1 as light-theme text) */
+  --ts-text: var(--text, #e2e8f0); --ts-text-2: var(--text-2, #8ca3bf); --ts-text-3: var(--text-3, #778ca4);
   --ts-sans: var(--sans, 'Space Grotesk', system-ui, sans-serif); --ts-mono: var(--mono, 'Space Mono', ui-monospace, monospace);
   --ts-radius: var(--radius, 8px); --ts-amber: var(--amber-text, #f59e0b);
   color: var(--ts-text); font-family: var(--ts-sans); font-size: 14px; line-height: 1.4; text-align: left;
@@ -1257,13 +1258,16 @@
   border: 1px solid var(--ts-border); border-radius: var(--ts-radius);
   font-family: var(--ts-mono); font-size: 15px;
 }
-.tsheet-input:focus { outline: none; border-color: var(--ts-green); }
+.tsheet-input { transition: border-color 0.15s, box-shadow 0.15s; }
+.tsheet-input:focus { outline: none; border-color: var(--ts-green); box-shadow: 0 0 0 2px var(--ts-green-text); }
+/* Placeholders carry real values here (the Advanced panel shows the gas, fee and nonce estimates), so they need text contrast. */
+.tsheet-input::placeholder { color: var(--ts-text-3); opacity: 1; }
 .tsheet-code { letter-spacing: 0.3em; text-align: center; font-size: 20px; }
 .tsheet-note { margin: 0; color: var(--ts-text-2); font-size: 13px; line-height: 1.45; }
 .tsheet-err { margin: 0; min-height: 1em; color: var(--ts-amber); font-size: 13px; overflow-wrap: anywhere; }
 .tsheet-links { display: flex; gap: 14px; }
 .tsheet-link {
-  background: none; border: 0; padding: 0; color: var(--ts-green);
+  background: none; border: 0; padding: 0; color: var(--ts-green-text);
   font-family: var(--ts-sans); font-size: 13px; cursor: pointer; text-decoration: underline;
 }
 .tsheet-link:disabled { color: var(--ts-text-3); cursor: default; text-decoration: none; }
