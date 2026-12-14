@@ -84,7 +84,7 @@ timbswap.xyz/gov/#bounty`,
 
 `Bug bounty, still open.
 
-Pari-mutuel: each tier's share splits across every accepted report in it. First valid reporter of an issue is the one eligible.
+Every accepted finding is paid in full, with a minimum per tier. First valid reporter of an issue is the one eligible.
 
 Scope and tiers → timbswap.xyz/gov/#bounty`,
 

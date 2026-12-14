@@ -7,9 +7,11 @@ independent audit is pending.
 
 > **Status: not open yet.** The testnet bounty closed on 26 October 2026 at
 > 23:59 UTC. The mainnet bounty opens when the capped beta launches; until then
-> it accepts no paid reports. Its final terms (amounts, payment timing) are
-> published here and on the [Protocol page](https://timbswap.xyz/gov/#bounty)
-> when it opens. Security reports are still welcome on the channel below.
+> it accepts no paid reports. The terms below are the planned capped-beta
+> terms; they are confirmed here and on the
+> [Protocol page](https://timbswap.xyz/gov/#bounty) when it opens, and it opens
+> only once the bounty wallet is funded. Security reports are still welcome on
+> the channel below.
 
 > **Report privately — do not open a public issue or exploit on mainnet.**
 > Primary channel: **devhub@timbswap.xyz** (security-only inbox; put the
@@ -24,11 +26,15 @@ independent audit is pending.
 ## How to report
 
 1. Email the report to devhub@timbswap.xyz with: affected contract(s) +
-   address, a description, impact, and a **proof of concept** (a Foundry test
-   or a fork script is ideal).
-2. We acknowledge within **72 hours**, triage severity, and keep you
-   updated through the fix.
-3. Please give us **up to 90 days** (or until a fix ships, whichever is sooner)
+   address, a description, impact, and a **coded proof of concept** with
+   instructions to run it (a Foundry test or a fork script). A PoC is
+   **required for T2 and above**; a report without one is held until it has
+   one.
+2. We acknowledge within **72 hours** and give a **severity decision within
+   14 days** of a complete report, keeping you updated through the fix.
+3. We pay within **14 days of the fix shipping** (or of the decision, when no
+   fix is needed), and publish every payout with its transaction hash.
+4. Please give us **up to 90 days** (or until a fix ships, whichever is sooner)
    before any public disclosure. Coordinated disclosure only.
 
 ---
@@ -37,7 +43,9 @@ independent audit is pending.
 
 The **deployed Arbitrum One contracts** recorded in
 [`MAINNET_ADDRESSES.md`](./MAINNET_ADDRESSES.md) — and their source in
-`contracts/` (also served at [timbswap.xyz/source](https://timbswap.xyz/source/)). In scope by category:
+`contracts/` (also served at [timbswap.xyz/source](https://timbswap.xyz/source/)).
+The current audit freeze is commit `3676750`; where a deployed contract differs,
+the deployed source is what counts. Chain in scope: **Arbitrum One**. In scope by category:
 
 - **DEX core** — `TimbSwapFactory`, `TimbSwapRouter`, the TIMBS/WETH pair.
 - **Prize game** — `TimbPrize`, `GameRegistry`, `PrizeEscrow`, `VRFEntropy`,
@@ -81,12 +89,12 @@ settlement/liveness griefing.
 - **Testnet** (Arbitrum Sepolia) deployments — no value, not in scope.
 - **Third-party** code and infra: Chainlink VRF, OpenZeppelin, the Arbitrum
   sequencer/bridge, RPC providers, wallets.
-- **Already-documented behavior**, including items in
-  the pre-mainnet audit notes (a known-issues list shared with auditors; not published): FoT/
-  rebasing tokens are **unsupported** (standard ERC-20 only); intentional,
-  owner-gated admin powers (pause, `emergencyWithdraw`, `adminMarkIneligible`;
-  team-held in the beta, timelock-gated from the TIMBS launch);
-  read-only reentrancy on `Pair.getReserves()` (standard V2 integrator hazard).
+- **Known issues** listed under [Known issues](#known-issues) below, and
+  issues found by the independent audit that are pending a fix.
+- Findings that need a **trusted role** to act maliciously or be misconfigured
+  (see [Trusted roles and hard limits](#trusted-roles-and-hard-limits)).
+- Economic or game-design critiques that show no loss of funds and no broken
+  rule.
 - Gas-optimization suggestions, best-practice notes without a concrete exploit,
   and automated-scanner output without a working PoC.
 
@@ -110,36 +118,122 @@ just their **convenience**?
 Rule of thumb: *connection* problems are out; *interaction* problems that can
 cost a user funds are in.
 
+## Trusted roles and hard limits
+
+These roles are **trusted**. A finding that needs one of them to act
+maliciously, or to be misconfigured, is out of scope; **taking** one of them
+without its key is T5.
+
+- **Owner** of each owned contract: the team's keys through the capped beta,
+  the `TimelockController` from the TIMBS launch.
+- **Treasury operator:** may withdraw ETH from `TimbTreasury` up to the
+  per-window cap the owner sets.
+- **Dispatcher and pauser** of `GasFaucet` and `TimbAirdropDistributor`: the
+  dispatcher pays claims; the pauser can pause.
+- **Game keepers hold no special role.** Settlement (`settleSegment`), re-requesting
+  a stalled draw (`rearmSegment`) and ticket activation
+  (`activateRoundEntries`) are open to anyone, so a missing keeper delays the
+  game but cannot block it.
+
+Whatever the owner sets, the contracts enforce these limits; breaking one is
+in scope:
+
+- The router's protocol fee is 0–5 bps (`MAX_PROTOCOL_FEE_BPS`).
+- TIMBS supply never exceeds `HARD_CAP` (100M).
+- Locks run 24–320 hours (`MIN_DURATION` / `MAX_DURATION`), and
+  `TimbLockVault.recoverERC20` can take only the balance above locked totals.
+- The boosted farm stops accruing once owed rewards reach 99% of its reserve
+  (`SOLVENCY_STOP_BPS`).
+- The entrant limit per string can be set to at most 250
+  (`MAX_ENTRANTS_PER_STRING`), the refund window to 4–24 rounds, and a
+  ticket's extra rounds to at most 12.
+
+## Design choices
+
+- **Randomness.** Each segment's draw comes from Chainlink VRF through
+  `VRFEntropy`. Anyone can re-request a stalled draw; the module refuses once a
+  draw has landed, so a re-request can never reroll a result.
+- **Rounds.** A round is six segments of a 59:45 entry window plus a
+  15-second settlement window, about 6 hours in all.
+- **Game clock.** At each segment start `TimbPrize` signals the owner-set
+  `ActivityClock`. The call is gas-capped and a failure is caught, so a broken
+  clock cannot block settlement; while the game is stalled, farm and staking
+  rewards stop accruing.
+- **Yield vault.** `TimbYieldVault` is a treasury-funded subsidy that adds
+  yield to the pot; it holds no user deposits.
+- **AMM.** A Uniswap V2-style pair and router (see the unsupported token
+  classes above).
+
+## Known issues
+
+Out of scope as reports. An exploit that goes *beyond* the behaviour described
+is still in scope.
+
+- Fee-on-transfer, rebasing and ERC-777 tokens are unsupported (standard
+  ERC-20 only).
+- The owner-gated admin powers (pause, `emergencyWithdraw`,
+  `adminMarkIneligible`, parameter setters); see trusted roles above.
+- Read-only reentrancy on `Pair.getReserves()` (the standard V2 integrator
+  hazard).
+- `GameRegistry.submitEntry` refunds an overpayment before writing state; it is
+  guarded by `nonReentrant`.
+- `TimbPrize` cannot sweep harvest ETH stranded after the game is retired.
+- `TIMBSToken.entryCostETH()` is a placeholder.
+- The deployed `TimbAirdropDistributor` predates a fix in source; it stays
+  paused until it is redeployed for the TIMBS launch.
+- Static-analysis output at the audit freeze (Slither 0.11.6, Aderyn 0.6.8) has
+  been triaged, and none of it is exploitable as found (summary in
+  `dev-docs/AUDIT_PREP.md` §5). A report that repeats a detector hit needs a
+  working exploit to count.
+- Issues found by the independent audit and pending a fix; they are added here
+  as they are confirmed.
+
 ## Severity & rewards
 
-Severity is **impact-based** (roughly funds-at-risk × likelihood). Rewards are
-paid in **USDT on Arbitrum One**, from a single bounty wallet whose live balance
-is published on the [Protocol page](https://timbswap.xyz/gov/#bounty) — you can
-read it on-chain before deciding whether the program is worth your time. Amounts
-below are the **capped-beta starting bands**, subject to the final terms when the
-program opens. During the capped beta **no single payout exceeds $500** (the
+Severity is **impact-based**: the tier comes from what the bug does (funds
+lost or frozen, and for how long), not from which contract it is in. Rewards
+are paid in **USDT on Arbitrum One**, from a single bounty wallet whose live
+balance is published on the [Protocol page](https://timbswap.xyz/gov/#bounty) —
+you can read it on-chain before deciding whether the program is worth your time.
+
+Each accepted finding is **paid in full on its own**: rewards are not split
+between reports, and every tier has a **minimum**, so a valid finding is never
+worth withholding. During the capped beta **no single payout exceeds $500** (the
 program cap); the bands and the cap rise after the independent audit as the
 value-at-risk ceiling is lifted.
 
-The **testnet phase ran first** (closed 26 October 2026) and settled
-**pari-mutuel**: each tier held a share of the pool, split among all accepted
-reports in the tier, so a band below is what a report paid when it was the only
-accepted report in its tier. The Protocol page carries the testnet terms in full.
+| Tier | Impact | Reward (capped beta) |
+|---|---|---|
+| **T1** UI / display | A display or labelling bug that could **mislead a user into a losing on-chain action** (e.g. wrong pot/price/reward numbers shown). Pure cosmetic issues are out of scope. | **credit + up to $50** |
+| **T2** Low | **Recoverable** settlement or liveness DoS lasting **more than one round**, with no funds lost: keeper/automation failures, VRF stall / `rerequest` griefing, gas growth that can block settlement or claims, the observability events firing (`YieldHarvestFailed`, `PotShareForwardFailed`, …) with value stuck or degraded, not lost. | **$50 – $100** (minimum $50) |
+| **T3** Medium | Value routed to the wrong place or mis-split: buyback 5/20/75, the lapse split (70/30 by default, 100% to the pot in the beta), pot/escrow/refund accounting. Funds frozen for **more than one round (6 hours) and up to 24 hours**. Off-chain-signaling **governance** manipulation (voting-power/quorum bypass): votes are signaling only and cannot move funds. **Airdrop:** a duplicate payment to one address (`claimed[]` bypass) or a `perRoundCap` breach, bounded by `totalCap`. | **$100 – $250** (minimum $100) |
+| **T4** High | TIMBS minted without authority or past the cap, or its per-transaction transfer cap bypassed; a DEX `k`-invariant break or taking other LPs' share; a **reward-solvency** break (paying tokens the contract doesn't hold); a whitelist bypass; user funds frozen for **more than 24 hours** but recoverable; theft or permanent freezing of rewards or yield not yet paid to anyone. **Airdrop:** draining the small, capped distributor float, exceeding `totalCap`, or calling `distribute()` without the dispatcher/owner key or through the pause. | **$250 – $450** (minimum $250) |
+| **T5** Critical | **Direct theft, or permanent freezing, of funds the contracts hold**: ticket principal in `GameRegistry`, `PrizeEscrow` (pot and winnings), `TimbYieldVault`, `TimbTreasury`, the pair, staked or locked tokens. **Prize-outcome manipulation** (predicting or biasing the VRF draw). Taking a trusted role without its key. | **10% of the funds directly at risk**, minimum **$450**, maximum the program cap (**$500**) |
 
-| Tier | Class | What lands here | Reward (capped beta) |
-|---|---|---|---|
-| **T1** | UI / display | A display or labelling bug that could **mislead a user into a losing on-chain action** (e.g. wrong pot/price/reward numbers shown). Pure cosmetic issues are out of scope. | **credit + up to $50** |
-| **T2** | Operational / fallback | Keeper/automation failures, the observability events firing (`YieldHarvestFailed`, `PotShareForwardFailed`, …), VRF stall / `rerequest` griefing, **recoverable** settlement/liveness DoS. Value stuck or degraded, not lost. | **$50 – $100** |
-| **T3** | Misrouting / contractual | Value routed to the wrong place or mis-split: buyback 5/20/75, the lapse split (70/30 by default, 100% to the pot in the beta), pot/escrow/refund accounting. Bounded, usually per-round. Off-chain-signaling **governance** manipulation (voting-power/quorum bypass) lands here — votes are signaling only and cannot move funds; real authority is the owner keys (team-held in the beta, the timelock from the TIMBS launch). **Airdrop:** a duplicate payment to one address (`claimed[]` bypass) or a `perRoundCap` breach — bounded by `totalCap`. | **$100 – $250** |
-| **T4** | Token & DEX structural | TIMBS mint/inflate/cap- or transfer-cap-bypass, whitelist bypass, DEX `k`-invariant break, **reward-solvency** break (paying tokens the contract doesn't hold), LP theft. **Airdrop:** draining the distributor float, exceeding `totalCap`, or calling `distribute()` without the dispatcher/owner key or through the pause. | **$250 – $450** |
-| **T5** | Deep exploit / drain | Full drain of `PrizeEscrow` / `TimbYieldVault` / `TimbTreasury` / the pair; **prize-outcome manipulation** (predicting or biasing the VRF draw); owner/privilege escalation; chained multi-contract exploit. | **up to $500** (program cap) |
+How a reward is worked out:
 
-Reentrancy that bypasses the `nonReentrant` guards is priced by its **impact** —
-a reentrancy that drains escrow is a T5, not a tier of its own.
+- **Funds at risk** are counted at the time of the report. Where the owner can
+  stop an exploit (a pause or another owner action), they are counted over
+  **one round (6 hours)** of exploitation: the solvency watchdog checks every
+  15 minutes and alerts the owner to pause. A drain in one transaction is
+  counted in full.
+- **One-block DoS.** A DoS that makes a transaction revert in one block but
+  lets it succeed in the next is graded on that one occurrence, even if it can
+  be repeated. It counts only when the action is time-sensitive, such as an
+  entry or a settlement inside its window.
+- **Reentrancy** that bypasses the `nonReentrant` guards is priced by its
+  impact — a reentrancy that drains escrow is a T5, not a tier of its own.
+- **Within a band**, report quality sets the amount: a clear root cause, a
+  proposed fix, or a chain across contracts moves a report to the top of its
+  band.
 
 Final severity and reward are at the maintainers' discretion, guided by the
 [Immunefi severity classification](https://immunefi.com/immunefi-vulnerability-severity-classification-system-v2-3/)
 as a reference. First valid reporter of a unique issue is eligible.
+
+The **testnet phase** (closed 26 October 2026) settled **pari-mutuel**, splitting
+each tier's share among its accepted reports. The capped-beta program does not
+split rewards.
 
 ### Why disclosure beats exploitation (flow vs. stock)
 
@@ -184,6 +278,8 @@ the rational move across the whole table.
 - No social engineering, phishing, physical attacks, or targeting of team members
   or third parties.
 - One report per unique root cause; don't spam variants.
+- Check automated-scanner output by hand before reporting it; only a working
+  PoC counts.
 
 ## Safe harbor
 
