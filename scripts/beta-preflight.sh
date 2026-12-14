@@ -2,13 +2,13 @@
 # beta-preflight.sh — read-only chain checks before running DeployBeta on
 # Arbitrum One (dev-docs/BETA_ETH_ONLY.md §10, step 2).
 #
-# Every read is a `cast call`; nothing is signed or sent. The script checks the
-# same bindings DeployBeta's PRE-FLIGHT block requires, plus the things the
-# script cannot see until it broadcasts: that the deployer owns every reused
-# contract it will call, that the VRF values in .env.beta match the live
-# entropy, that the lapsed-principal sink was copied and not guessed, and the
-# current fee sinks (factory.feeTo, old router.treasury) so the switch to the
-# new treasury is a known change rather than a surprise.
+# Every read is a `cast call`; nothing is signed or sent. DeployBeta deploys
+# every player-facing contract fresh, so the script checks what DeployBeta's
+# PRE-FLIGHT block requires (the Phase-2 game never started; the ETH its escrow
+# and vault leave behind is acknowledged), plus the things the script cannot see
+# until it broadcasts: that the deployer owns the Phase-1 router it pauses, that
+# the VRF values in .env.beta match the live entropy, and that the
+# lapsed-principal sink was copied and not guessed.
 #
 # Usage (never commit .env.beta; load the key with `read -s`):
 #   source .env.beta
@@ -42,10 +42,10 @@ has_code() { # label addr
 }
 
 echo "== environment"
-for n in DEPLOYER_PRIVATE_KEY TIMBS_TOKEN_ADDR PROTOCOL_SINK_ADDR PRIZE_ESCROW_ADDR ROUTER_ADDR \
-         ELIGIBLE_REGISTRY_ADDR YIELD_VAULT_ADDR STAKING_ADDR TIMBS_WETH_PAIR WETH_ADDR \
+for n in DEPLOYER_PRIVATE_KEY TIMBS_TOKEN_ADDR PROTOCOL_SINK_ADDR ROUTER_ADDR \
+         STAKING_ADDR WETH_ADDR USDC_ADDR WBTC_ADDR ARB_ADDR \
          FAUCET_DISPATCHER VRF_COORDINATOR VRF_KEY_HASH VRF_SUB_ID VRF_EXTRA_ARGS \
-         EXPECT_OLD_PRIZE EXPECT_OLD_REGISTRY; do need "$n"; done
+         EXPECT_OLD_PRIZE EXPECT_OLD_REGISTRY OLD_PRIZE_ESCROW_ADDR OLD_YIELD_VAULT_ADDR; do need "$n"; done
 [ "$fail" = 1 ] && { echo "fix the environment first (env.beta.example)"; exit 1; }
 
 echo "== chain"
@@ -55,35 +55,31 @@ deployer=$("$CAST" wallet address --private-key "$DEPLOYER_PRIVATE_KEY" 2>/dev/n
 [ -n "$deployer" ] || { bad "could not derive the deployer address from DEPLOYER_PRIVATE_KEY"; exit 1; }
 info "deployer $deployer balance $("$CAST" balance "$deployer" --rpc-url "$R1" -e 2>/dev/null) ETH"
 
-echo "== reused contracts have code"
+echo "== live contracts the script reads have code"
 has_code TIMBSToken             "$TIMBS_TOKEN_ADDR"
-has_code PrizeEscrow            "$PRIZE_ESCROW_ADDR"
-has_code "old router"           "$ROUTER_ADDR"
-has_code EligibleTokenRegistry  "$ELIGIBLE_REGISTRY_ADDR"
-has_code TimbYieldVault         "$YIELD_VAULT_ADDR"
+has_code "Phase-1 router"       "$ROUTER_ADDR"
 has_code TimbStaking            "$STAKING_ADDR"
-has_code "TIMBS/WETH pair"      "$TIMBS_WETH_PAIR"
 has_code WETH                   "$WETH_ADDR"
+has_code USDC                   "$USDC_ADDR"
+has_code WBTC                   "$WBTC_ADDR"
+has_code ARB                    "$ARB_ADDR"
 has_code "old prize"            "$EXPECT_OLD_PRIZE"
 has_code "old registry"         "$EXPECT_OLD_REGISTRY"
 has_code "old entropy"          "$OLD_ENTROPY"
 
-echo "== PRE-FLIGHT bindings (what DeployBeta will require)"
-expect_eq "escrow.timbPrize"   "$(call "$PRIZE_ESCROW_ADDR"   'timbPrize()(address)')"    "$EXPECT_OLD_PRIZE"
-expect_eq "router.timbPrize"   "$(call "$ROUTER_ADDR"         'timbPrize()(address)')"    "$EXPECT_OLD_PRIZE"
-expect_eq "vault.timbPrize"    "$(call "$YIELD_VAULT_ADDR"    'timbPrize()(address)')"    "$EXPECT_OLD_PRIZE"
-expect_eq "vault.gameRegistry" "$(call "$YIELD_VAULT_ADDR"    'gameRegistry()(address)')" "$EXPECT_OLD_REGISTRY"
+echo "== PRE-FLIGHT (what DeployBeta will require)"
 expect_eq "oldPrize.gameStarted" "$(call "$EXPECT_OLD_PRIZE"  'gameStarted()(bool)')"     false
 expect_eq "oldRegistry.timbPrize" "$(call "$EXPECT_OLD_REGISTRY" 'timbPrize()(address)')" "$EXPECT_OLD_PRIZE"
+eb=$("$CAST" balance "$OLD_PRIZE_ESCROW_ADDR" --rpc-url "$R1" 2>/dev/null)
+vb=$("$CAST" balance "$OLD_YIELD_VAULT_ADDR" --rpc-url "$R1" 2>/dev/null)
+info "old escrow balance $eb wei, old vault balance $vb wei (left behind; the new game does not use them)"
+left=$(echo "${eb:-0} + ${vb:-0}" | bc 2>/dev/null)
+expect_eq "ACK_LEFT_BEHIND_WEI (old escrow + vault)" "${ACK_LEFT_BEHIND_WEI:-0}" "${left:-unknown}"
 
-echo "== ownership (every onlyOwner call DeployBeta makes on reused contracts)"
-factory=$(call "$ROUTER_ADDR" 'factory()(address)')
-info "factory $factory (from the old router)"
-expect_eq "escrow.owner"   "$(call "$PRIZE_ESCROW_ADDR"       'owner()(address)')" "$deployer"
-expect_eq "router.owner"   "$(call "$ROUTER_ADDR"             'owner()(address)')" "$deployer"
-expect_eq "factory.owner"  "$(call "$factory"                 'owner()(address)')" "$deployer"
-expect_eq "eligible.owner" "$(call "$ELIGIBLE_REGISTRY_ADDR"  'owner()(address)')" "$deployer"
-expect_eq "vault.owner"    "$(call "$YIELD_VAULT_ADDR"        'owner()(address)')" "$deployer"
+echo "== ownership (the only onlyOwner calls DeployBeta makes on live contracts)"
+expect_eq "Phase-1 router.owner" "$(call "$ROUTER_ADDR" 'owner()(address)')" "$deployer"
+expect_eq "Phase-1 router.paused (before the run)" "$(call "$ROUTER_ADDR" 'paused()(bool)')" false
+info "Phase-1 factory $(call "$ROUTER_ADDR" 'factory()(address)') is left as it is; its pairs stay withdrawable"
 if [ -n "${AIRDROP_ADDR:-}" ] && [ "$(lc "$AIRDROP_ADDR")" != "$ZERO" ]; then
   has_code TimbAirdropDistributor "$AIRDROP_ADDR"
   ap=$(call "$AIRDROP_ADDR" 'paused()(bool)')
@@ -95,14 +91,6 @@ if [ -n "${AIRDROP_ADDR:-}" ] && [ "$(lc "$AIRDROP_ADDR")" != "$ZERO" ]; then
   else bad "airdrop is live and the deployer is neither its owner nor its guardian"; fi
 fi
 
-echo "== fee sinks today (DeployBeta moves both to the new treasury)"
-info "factory.router            $(call "$factory" 'router()(address)')   (must be the old router below)"
-expect_eq "factory.router" "$(call "$factory" 'router()(address)')" "$ROUTER_ADDR"
-info "factory.feeTo             $(call "$factory" 'feeTo()(address)')"
-info "oldRouter.treasury        $(call "$ROUTER_ADDR" 'treasury()(address)')"
-info "oldRouter.protocolFeeBps  $(call "$ROUTER_ADDR" 'protocolFeeBps()(uint256)')"
-expect_eq "oldRouter.paused (before the switch)" "$(call "$ROUTER_ADDR" 'paused()(bool)')" false
-
 echo "== lapsed-principal sink"
 expect_eq "oldRegistry.protocolSink" "$(call "$EXPECT_OLD_REGISTRY" 'protocolSink()(address)')" "$PROTOCOL_SINK_ADDR"
 
@@ -112,14 +100,6 @@ expect_eq "keyHash"     "$(call "$OLD_ENTROPY" 'keyHash()(bytes32)')"     "$VRF_
 expect_eq "subId"       "$(call "$OLD_ENTROPY" 'subId()(uint256)')"       "$VRF_SUB_ID"
 expect_eq "extraArgs"   "$(call "$OLD_ENTROPY" 'extraArgs()(bytes)')"     "$VRF_EXTRA_ARGS"
 expect_eq "old entropy serves the old prize" "$(call "$OLD_ENTROPY" 'board()(address)')" "$EXPECT_OLD_PRIZE"
-
-echo "== yield vault"
-vb=$("$CAST" balance "$YIELD_VAULT_ADDR" --rpc-url "$R1" 2>/dev/null)
-info "balance            $vb wei"
-info "reserve            $(call "$YIELD_VAULT_ADDR" 'reserve()(uint256)') wei"
-info "accruedForPot      $(call "$YIELD_VAULT_ADDR" 'accruedForPot()(uint256)') wei"
-info "ratePerSecond1e18  $(call "$YIELD_VAULT_ADDR" 'ratePerSecond1e18()(uint256)')  (0 until setYieldAPRBps; set 1000 before startGame)"
-expect_eq "timbsWeight1e18 (ETH-only beta)" "$(call "$YIELD_VAULT_ADDR" 'timbsWeight1e18()(uint256)')" 0
 
 echo "== keeper keys"
 if [ "$(lc "$FAUCET_DISPATCHER")" = "$(lc "$deployer")" ]; then bad "FAUCET_DISPATCHER is the deployer; use a fresh hot key"; else ok "FAUCET_DISPATCHER is not the deployer"; fi

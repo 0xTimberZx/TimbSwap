@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// fill-beta-config.js — copy the six DeployBeta addresses into config.mainnet.js.
+// fill-beta-config.js — copy the ten DeployBeta addresses into config.mainnet.js.
 //
 // After `forge script scripts/DeployBeta.s.sol --broadcast`, Foundry writes the
 // receipts to broadcast/DeployBeta.s.sol/42161/run-latest.json. This reads the
@@ -28,6 +28,10 @@ const DEFAULT_RECEIPT = path.join(ROOT, "broadcast", "DeployBeta.s.sol", "42161"
 
 // contractName in the receipt  ->  key in config.mainnet.js addresses
 const SLOTS = {
+  PrizeEscrow:           "PrizeEscrow",
+  TimbSwapFactory:       "TimbSwapFactory",
+  EligibleTokenRegistry: "EligibleTokenRegistry",
+  TimbYieldVault:        "TimbYieldVault",
   GameRegistry:   "GameRegistry",
   TimbPrize:      "TimbPrize",
   VRFEntropy:     "PrizeVRFEntropy",
@@ -76,9 +80,9 @@ function main(argv) {
     const current = m[2].toLowerCase();
     if (current !== ZERO && current !== found[key] && !force)
       throw new Error(`${key} is already ${current}; pass --force to replace it with ${found[key]}`);
-    if (current === found[key]) { changes.push(`${key.padEnd(16)} ${found[key]}  (unchanged)`); continue; }
+    if (current === found[key]) { changes.push(`${key.padEnd(21)} ${found[key]}  (unchanged)`); continue; }
     config = config.replace(re, `$1"${found[key]}"$3`);
-    changes.push(`${key.padEnd(16)} ${current === ZERO ? "(zero)" : current} -> ${found[key]}`);
+    changes.push(`${key.padEnd(21)} ${current === ZERO ? "(zero)" : current} -> ${found[key]}`);
   }
 
   console.log(`${write ? "writing" : "dry run:"} ${path.relative(ROOT, configPath)} from ${path.relative(ROOT, receiptPath)}`);

@@ -34,7 +34,9 @@
 //                            (only the tokens and feeds of the chosen pairs are read)
 //   SEED_PAIRS               "A/B,C/D" or a preset name; default "WBTC/WETH,WBTC/USDC,WETH/USDT,LINK/WETH"
 //                            presets: "beta" = WETH/USDC,WBTC/WETH,ARB/WETH (the three
-//                            nudge pairs DeployBeta requires); "phase1" = the default
+//                            nudge pairs DeployBeta creates empty on its new factory;
+//                            seed them with SEED_ROUTER/SEED_FACTORY set to the new
+//                            addresses, before startGame); "phase1" = the default
 //   SEED_USD_PER_SIDE        USD of EACH token per pool — REQUIRED, a per-run decision
 //   SEED_LP_TO               LP token recipient (default: the sending wallet; use the Safe)
 //   SEED_SLIPPAGE_BPS        min-amount tolerance on the add (default 100 = 1 %)
@@ -71,7 +73,7 @@ const FEEDS = {
 };
 
 // Named pair sets for SEED_PAIRS. "beta" is exactly the three pairs DeployBeta
-// designates for nudges (TS-052) and refuses to run without.
+// creates on its new factory and designates for nudges (TS-052).
 const PRESETS = {
   phase1: "WBTC/WETH,WBTC/USDC,WETH/USDT,LINK/WETH",
   beta:   "WETH/USDC,WBTC/WETH,ARB/WETH",

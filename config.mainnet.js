@@ -35,20 +35,24 @@ window.TIMBSWAP_NET = {
 
   addresses: {
     // ── Beta deploy (scripts/DeployBeta.s.sol) — fill from its output ──
+    // Every contract a player's funds pass through is deployed fresh from the
+    // audited commit; the Phase-1/2 copies of these predate it.
+    PrizeEscrow:          "0x0000000000000000000000000000000000000000", // beta
+    TimbTreasury:         "0x0000000000000000000000000000000000000000", // beta
+    TimbSwapFactory:      "0x0000000000000000000000000000000000000000", // beta — new factory; the Phase-1 factory 0x60d4…e183 is left as it is
+    EligibleTokenRegistry:"0x0000000000000000000000000000000000000000", // beta
+    TimbYieldVault:       "0x0000000000000000000000000000000000000000", // beta
+    TimbSwapRouter:       "0x0000000000000000000000000000000000000000", // beta — new router (TS-009); the Phase-1 router 0x4f33…62b5fe is paused by DeployBeta
     GameRegistry:         "0x0000000000000000000000000000000000000000", // beta
     TimbPrize:            "0x0000000000000000000000000000000000000000", // beta
     PrizeVRFEntropy:      "0x0000000000000000000000000000000000000000", // beta
-    TimbTreasury:         "0x0000000000000000000000000000000000000000", // beta
     GasFaucet:            "0x0000000000000000000000000000000000000000", // beta
-    TimbSwapRouter:       "0x0000000000000000000000000000000000000000", // beta — new router (TS-009); the Phase-1 router 0x4f33…62b5fe is paused by DeployBeta
 
-    // ── Live Phase 1 + Phase 2 (reused) ──
-    TimbSwapFactory:      "0x60d4f18fe205c0ed38507a8fbf89aaa1bd2ce183",
+    // ── Live, reused ──
     WETH:                 "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
     TIMBSToken:           "0x44bc0ab521191e839c3cb5bb20c9d044c8471ea1",
-    PrizeEscrow:          "0xa9355021cef39be7b67fb81a1c91df53fce0dd32",
-    EligibleTokenRegistry:"0x0fd3777190380a12f106f57c67913f7159bc8c34",
-    TimbYieldVault:       "0x73a33dbe76908cb2b05055931258878b0ae9b3cc",
+    // On the Phase-1 factory. Hidden while TIMBS_LIVE is false; the TIMBS
+    // launch creates TIMBS/WETH on the new factory and replaces this.
     TimbsEthPair:         "0x6103c1145a0090ec0e39e9e75e6efb3c0099b86f",
 
     // ── Deployed, not part of the beta (hidden while TIMBS_LIVE is false) ──

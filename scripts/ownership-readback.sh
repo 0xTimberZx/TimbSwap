@@ -32,8 +32,9 @@
 #                  Name=address or Name=address=expectedOwner entries, where
 #                  expectedOwner is TIMELOCK, SAFE or an address
 #   EXTRA          optional; appended to the list in the same format, for the
-#                  contracts DeployBeta adds (new router, registry, prize,
-#                  treasury, faucet, entropy)
+#                  contracts DeployBeta adds (escrow, treasury, factory,
+#                  eligible registry, yield vault, router, registry, prize,
+#                  entropy, faucet)
 #
 # VRFEntropy uses one-step Ownable: transferOwnership takes effect at once, has
 # no pendingOwner and cannot be undone, so its line says so.

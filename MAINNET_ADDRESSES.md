@@ -5,11 +5,15 @@ Canonical record of deployed mainnet contracts. Two-phase deploy: **Phase 1
 game + incentive layer, attached to the Phase-1 DEX. See
 `dev-docs/MAINNET_DEPLOY_RUNBOOK.md` for the full procedure.
 
-> **Status (2 December 2026).** Entries marked live below are the September
+> **Status (14 December 2026).** Entries marked live below are the September
 > deployments. The capped-beta deploy (`scripts/DeployBeta.s.sol`) has not run
-> yet: it replaces the Phase 2 game contracts and the router, and this table is
-> updated with the new addresses when it does. The live Phase 2 contracts and
-> router predate the current source and the audit freeze commit.
+> yet. It deploys every contract a player's funds pass through fresh from the
+> audited commit: escrow, treasury, factory, eligible registry, yield vault,
+> router, game registry, prize, entropy and faucet, plus the three nudge pairs
+> on the new factory. The Phase 1 and Phase 2 copies predate the current source
+> and the audit freeze commit; they are left in place (the Phase 2 game never
+> started) and the Phase 1 router is paused. This table is updated with the new
+> addresses when the deploy runs.
 
 > Addresses here are public on-chain facts. No keys, RPC URLs, or secrets belong
 > in this file.
@@ -97,7 +101,7 @@ calls `distribute()` here to send real TIMB from a small pre-funded float. See
 | Gnosis Safe / multisig (`GOV_MULTISIG`) | `0xFbcD2D0581a54cEE87Ab2693B9E9b7dCC19c79F9` (2-of-3) | ✅ set (timelock proposer/executor) |
 | TimelockController | `0x13e227499b2ce81da39179d113304fa4367efe7a` | ✅ deployed |
 | Game treasury / sink / initial TIMBS mint (`DeployGame`) | `0xFbcD2D0581a54cEE87Ab2693B9E9b7dCC19c79F9` (the Safe) | ✅ set |
-| DEX fee recipients: Factory `feeTo`, Router `treasury` | Set at the 2026-09-11 core deploy (`DeployCore`), separately from the row above. Read live with `feeTo()` / `treasury()` | ⏳ repointed by the beta deploy (below) |
+| DEX fee recipients: Factory `feeTo`, Router `treasury` | Set at the 2026-09-11 core deploy (`DeployCore`), separately from the row above. Read live with `feeTo()` / `treasury()` | ⏳ the beta deploy's new factory and router pay the new treasury (below) |
 | Ownership handoff → timelock | every owned contract (Ownable2Step, except VRFEntropy: one-step `Ownable`, so its `transferOwnership` is final at once) | ⏸ deferred to the TIMBS launch (decided 2026-10-30): through the capped beta the team keeps the keys, so an emergency pause is not held up by the timelock delay. The solvency watchdog (`scripts/solvency-watch.js`) alerts the owner to pause |
 
 **Read it back from the chain** before editing this table, after each
@@ -117,10 +121,11 @@ Factory `feeTo` and Router `treasury` are owner-mutable (`setFeeTo` /
 `setTreasury`), so the fee recipient can be repointed and ultimately governed by
 the timelock after handoff.
 
-The live router above predates the current source (it has no
-`protocolFeeBps`, for example). The beta deploy (`scripts/DeployBeta.s.sol`)
-deploys a new router that pays the new `TimbTreasury`, points the factory's
-`feeTo` at that treasury, and pauses the old router. Its final checks refuse
-to pass unless `factory.router()`, `factory.feeTo()` and the new router's
-`treasury()` all name the new contracts. This happens before the ownership
+The live factory and router above predate the current source (the router has
+no `protocolFeeBps`, for example). The beta deploy (`scripts/DeployBeta.s.sol`)
+deploys a new factory whose `feeTo` is the new `TimbTreasury`, a new router on
+it that pays the same treasury, and pauses the old router. The old factory and
+its pairs are left as they are; liquidity in them can still be removed. Its
+final checks refuse to pass unless `factory.router()`, `factory.feeTo()` and
+the new router's `treasury()` all name the new contracts. This happens before the ownership
 handoff, and this table is updated with the new addresses afterwards.

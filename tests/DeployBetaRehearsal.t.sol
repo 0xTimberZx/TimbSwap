@@ -35,6 +35,9 @@ contract RehearsalCoordinator {
  *         router), Phase 2 (DeployGame, never started) and the live airdrop
  *         distributor — then runs DeployBeta on top and checks the result.
  *         Stands in for a fork simulation, which needs an Arbitrum One RPC.
+ *         DeployBeta deploys every player-facing contract fresh (audit scope
+ *         P0), so the checks are that nothing new points at a Phase-1 or
+ *         Phase-2 contract and that the Phase-1 router is paused.
  */
 contract DeployBetaRehearsalTest is Test {
     uint256 constant KEY = 0xB0B;
@@ -97,46 +100,34 @@ contract DeployBetaRehearsalTest is Test {
         // DeployBeta inputs.
         vm.setEnv("TIMBS_TOKEN_ADDR", vm.toString(address(game.timbs())));
         vm.setEnv("PROTOCOL_SINK_ADDR", vm.toString(SAFE));
-        vm.setEnv("PRIZE_ESCROW_ADDR", vm.toString(address(game.prizeEscrow())));
         vm.setEnv("ROUTER_ADDR", vm.toString(address(router)));
-        vm.setEnv("ELIGIBLE_REGISTRY_ADDR", vm.toString(address(game.eligibleRegistry())));
-        vm.setEnv("YIELD_VAULT_ADDR", vm.toString(address(game.yieldVault())));
         vm.setEnv("STAKING_ADDR", vm.toString(address(game.staking())));
-        vm.setEnv("TIMBS_WETH_PAIR", vm.toString(game.timbsEthPair()));
         vm.setEnv("WETH_ADDR", vm.toString(address(weth)));
-        // TS-052: the beta designates WETH/USDC, WBTC/WETH and ARB/WETH as nudge
-        // pairs. USDC and WBTC pairs exist before the run; ARB's is created in
-        // the test, after the script has refused to run without it.
         usdc = new RehearsalERC20("USDC"); wbtc = new RehearsalERC20("WBTC"); arb = new RehearsalERC20("ARB");
-        factory.createPair(address(weth), address(usdc));
-        factory.createPair(address(wbtc), address(weth));
         vm.setEnv("USDC_ADDR", vm.toString(address(usdc)));
         vm.setEnv("WBTC_ADDR", vm.toString(address(wbtc)));
         vm.setEnv("ARB_ADDR",  vm.toString(address(arb)));
         vm.setEnv("AIRDROP_ADDR", vm.toString(address(airdrop)));
         vm.setEnv("FAUCET_DISPATCHER", vm.toString(DISPATCHER));
         vm.setEnv("EXPECT_OLD_PRIZE", vm.toString(address(game.timbPrize())));
-        vm.setEnv("EXPECT_OLD_REGISTRY", vm.toString(address(game.gameRegistry())));
+        vm.setEnv("OLD_PRIZE_ESCROW_ADDR", vm.toString(address(game.prizeEscrow())));
+        vm.setEnv("OLD_YIELD_VAULT_ADDR", vm.toString(address(game.yieldVault())));
+        vm.setEnv("ACK_LEFT_BEHIND_WEI", "0");
     }
 
     // One test, run sequentially: vm.setEnv is process-wide and Foundry runs
-    // test functions in parallel, so a second test overriding EXPECT_OLD_PRIZE
-    // would race this one.
+    // test functions in parallel, so a second test overriding the env would
+    // race this one.
     function test_BetaDeploy() public {
-        // 1. Pre-flight refuses a game the operator did not name.
-        vm.setEnv("EXPECT_OLD_PRIZE", vm.toString(address(0xDEAD)));
-        DeployBeta wrong = new DeployBeta();
-        vm.expectRevert(bytes("PRE-FLIGHT: escrow.timbPrize != EXPECT_OLD_PRIZE"));
-        wrong.run();
+        // 1. ETH left in the old vault stops the run until the operator
+        //    acknowledges the exact amount.
+        game.yieldVault().fund{value: 0.25 ether}();
+        DeployBeta unacked = new DeployBeta();
+        vm.expectRevert(bytes("PRE-FLIGHT: the old escrow/vault hold ETH the new game will not use; set ACK_LEFT_BEHIND_WEI to that total to proceed"));
+        unacked.run();
+        vm.setEnv("ACK_LEFT_BEHIND_WEI", "250000000000000000");
 
-        // 1b. TS-052: a designated nudge pair that does not exist stops the run.
-        vm.setEnv("EXPECT_OLD_PRIZE", vm.toString(address(game.timbPrize())));
-        DeployBeta noPair = new DeployBeta();
-        vm.expectRevert(bytes("PRE-FLIGHT: ARB/WETH pair missing, create and seed it first (TS-052)"));
-        noPair.run();
-        factory.createPair(address(arb), address(weth));
-
-        // 1c. A key leaked in the 22 Oct Railway incident in any role stops the run.
+        // 1b. A key leaked in the 22 Oct Railway incident in any role stops the run.
         vm.setEnv("FAUCET_DISPATCHER", vm.toString(address(0x490Ae1eC3452c32dA2643715bd310F1eBC87c652)));
         DeployBeta leakedDispatcher = new DeployBeta();
         vm.expectRevert(bytes("PRE-FLIGHT: a role is the leaked faucet dispatcher key"));
@@ -148,36 +139,75 @@ contract DeployBetaRehearsalTest is Test {
         leakedDeployer.run();
         vm.setEnv("SETTLER_ADDR", vm.toString(address(0)));
 
-        // 2. Named correctly, it deploys and wires everything. The game fixture
-        //    set TIMBS pricing env for itself; give the beta its own values.
+        // 2. It deploys and wires everything. The game fixture set TIMBS
+        //    pricing env for itself; give the beta its own values.
         vm.setEnv("TIMBS_ENTRY_FLOOR", "100000000000000000000");
         vm.setEnv("TIMBS_STEP", "10000000000000000000");
-        new DeployBeta().run();
+        DeployBeta beta = new DeployBeta();
+        beta.run();
+        DeployBeta.Deployed memory d = beta.deployedContracts();
 
-        // TS-009: a new router replaces the live one; the old one is paused.
-        TimbSwapRouter newRouter = TimbSwapRouter(payable(factory.router()));
-        assertTrue(address(newRouter) != address(router), "factory -> new router");
+        // Every P0 contract is new: nothing points at a Phase-1/2 contract.
+        assertTrue(address(d.escrow)   != address(game.prizeEscrow()),      "new escrow");
+        assertTrue(address(d.eligible) != address(game.eligibleRegistry()), "new eligible registry");
+        assertTrue(address(d.vault)    != address(game.yieldVault()),       "new yield vault");
+        assertTrue(address(d.factory)  != address(factory),                 "new factory");
+        assertTrue(address(d.router)   != address(router),                  "new router");
+        assertTrue(address(d.registry) != address(game.gameRegistry()),     "new registry");
+        assertTrue(address(d.prize)    != address(game.timbPrize()),        "new prize");
+
+        // Phase 1 + 2 left in place; only the old router is paused.
         assertTrue(router.paused(), "old router paused");
+        assertEq(factory.router(), address(router), "old factory untouched");
+        assertEq(game.prizeEscrow().timbPrize(), address(game.timbPrize()), "old escrow untouched");
+        assertEq(address(game.yieldVault()).balance, 0.25 ether, "old vault balance left behind, as acknowledged");
+
+        // DEX: new factory, router and treasury wired to each other.
+        TimbSwapRouter newRouter = d.router;
+        assertEq(newRouter.factory(), address(d.factory), "router -> new factory");
+        assertEq(d.factory.router(), address(newRouter), "factory -> new router");
+        assertEq(d.factory.feeTo(), address(d.treasury), "pool protocol share -> new treasury");
+        assertEq(d.factory.timbsToken(), address(game.timbs()), "factory knows TIMBS");
+        assertEq(newRouter.treasury(), address(d.treasury), "router fee -> new treasury");
+        assertEq(d.treasury.router(), address(newRouter), "treasury -> new router");
+        assertEq(d.treasury.prizeEscrow(), address(d.escrow), "treasury -> new escrow");
+        assertTrue(d.treasury.authorisedFeeSenders(address(d.escrow)), "treasury counts the escrow's cut");
+        assertEq(d.treasury.timbsEthPair(), address(0), "no TIMBS/WETH pair before the TIMBS launch");
+        assertEq(newRouter.protocolFeeBps(), 0, "router fee 0: all-in 0.30%");
         assertEq(newRouter.minNudgeAmountIn(address(weth)), newRouter.DEFAULT_WETH_NUDGE_FLOOR(), "WETH nudge floor");
-        // TS-052: exactly the three beta pairs are designated; TIMBS/WETH is not.
-        assertTrue(newRouter.nudgePairs(factory.getPairAddress(address(weth), address(usdc))), "WETH/USDC nudge pair");
-        assertTrue(newRouter.nudgePairs(factory.getPairAddress(address(wbtc), address(weth))), "WBTC/WETH nudge pair");
-        assertTrue(newRouter.nudgePairs(factory.getPairAddress(address(arb),  address(weth))), "ARB/WETH nudge pair");
-        assertFalse(newRouter.nudgePairs(game.timbsEthPair()), "TIMBS/WETH waits for TIMBS launch");
         assertEq(newRouter.swapNudgeWeight(), router.swapNudgeWeight(), "nudge weight carried over");
+
+        // TS-052: exactly the three beta pairs, created empty on the new factory.
+        assertEq(d.factory.allPairsLength(), 3, "three pairs on the new factory");
+        address[3] memory pairs = [
+            d.factory.getPairAddress(address(weth), address(usdc)),
+            d.factory.getPairAddress(address(wbtc), address(weth)),
+            d.factory.getPairAddress(address(arb),  address(weth))
+        ];
+        for (uint256 i; i < 3; i++) {
+            assertTrue(pairs[i] != address(0), "beta pair created");
+            assertTrue(newRouter.nudgePairs(pairs[i]), "beta pair designated");
+            assertEq(IERC20(pairs[i]).totalSupply(), 0, "beta pair starts empty");
+        }
+        assertFalse(newRouter.nudgePairs(game.timbsEthPair()), "TIMBS/WETH waits for TIMBS launch");
+
         // TS-055: free nudges are ticket-backed in the beta.
         assertEq(newRouter.ticketNudgesPerSeg(), 10, "10 per ticket per segment");
         assertEq(newRouter.publicNudgesPerWallet(), 3, "3 public per wallet");
         assertEq(newRouter.perTicketPublicNudges(), 10, "+10 public per live ticket");
-
-        TimbPrize prize = TimbPrize(payable(newRouter.timbPrize()));
-        // A wallet with no ticket gets its public share (pool floor 40 here).
         assertEq(newRouter.freeNudgesRemaining(address(0xBEEF)), 3, "fresh wallet: public share");
-        assertTrue(address(prize) != address(game.timbPrize()), "new router -> new prize");
+
+        // Game.
+        TimbPrize prize = d.prize;
+        assertEq(newRouter.timbPrize(), address(prize), "new router -> new prize");
         assertEq(prize.router(), address(newRouter), "prize accepts the new router's nudges");
-        assertEq(game.prizeEscrow().timbPrize(), address(prize), "escrow -> new prize");
-        GameRegistry reg = GameRegistry(prize.gameRegistry());
-        assertTrue(address(reg) != address(game.gameRegistry()), "new registry");
+        assertEq(d.escrow.timbPrize(), address(prize), "escrow -> new prize");
+        assertEq(prize.prizeEscrow(), address(d.escrow), "prize -> new escrow");
+        assertEq(prize.eligibleRegistry(), address(d.eligible), "prize -> new eligible registry");
+        assertTrue(d.eligible.isEligible(address(weth)) && d.eligible.isEligible(address(game.timbs())), "eligible: TIMBS + WETH");
+        assertTrue(d.eligible.registeredConsumers(address(prize)) && d.eligible.registeredConsumers(address(newRouter)), "eligible consumers");
+        GameRegistry reg = d.registry;
+        assertEq(prize.gameRegistry(), address(reg));
         assertEq(reg.timbPrize(), address(prize));
         assertFalse(reg.timbsEntryEnabled());
         assertEq(reg.maxExtraRounds(), 6);
@@ -187,13 +217,22 @@ contract DeployBetaRehearsalTest is Test {
         assertEq(prize.protocolCutBps(), 0, "no round cut: everything to the pot (PROTOCOL_CUT_BPS default)");
         assertEq(reg.TIMBS_ENTRY_FLOOR(), 100e18, "TIMBS entry floor 100");
         assertEq(reg.TIMBS_STEP(), 10e18, "TIMBS step +10 per active entry");
-        assertEq(game.yieldVault().ratePerSecond1e18(), uint256(10_000) * 1e18 / 10_000 / 365 days,
+        assertEq(d.vault.gameRegistry(), address(reg), "vault weighs the new registry");
+        assertEq(d.vault.timbPrize(), address(prize), "vault accrues to the new prize");
+        assertEq(prize.yieldVault(), address(d.vault));
+        assertEq(reg.yieldVault(), address(d.vault));
+        assertEq(d.vault.ratePerSecond1e18(), uint256(10_000) * 1e18 / 10_000 / 365 days,
             "vault rate: 10% a year on a 0.001 ETH ticket (YIELD_APR_BPS default)");
-        assertTrue(newRouter.treasury() != SAFE, "router fee -> new treasury");
-        assertEq(TimbTreasury(payable(newRouter.treasury())).router(), address(newRouter), "treasury -> new router");
-        assertEq(newRouter.protocolFeeBps(), 0, "router fee 0: all-in 0.30%");
-        assertEq(factory.feeTo(), newRouter.treasury(), "pool protocol share -> new treasury");
+        assertEq(d.faucet.dispatcher(), DISPATCHER);
+        assertEq(address(d.faucet.registry()), address(reg), "faucet reads the new registry");
         assertTrue(airdrop.paused(), "airdrop paused");
         assertFalse(prize.gameStarted(), "startGame left to the runbook");
+
+        // Everything new is owned by the deployer (handoff deferred to TIMBS launch).
+        assertEq(d.escrow.owner(), deployer);
+        assertEq(d.factory.owner(), deployer);
+        assertEq(d.eligible.owner(), deployer);
+        assertEq(d.vault.owner(), deployer);
+        assertEq(newRouter.owner(), deployer);
     }
 }
