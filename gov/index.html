@@ -79,8 +79,22 @@
     .pb-table th, .pb-table td { text-align: left; padding: 11px 14px; border-bottom: var(--bw) solid var(--border); vertical-align: top; }
     .pb-table th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
     .pb-table td.tier { font-family: var(--mono); font-weight: 700; color: var(--green); white-space: nowrap; }
-    .pb-table td.reward { font-family: var(--mono); color: var(--text); white-space: nowrap; }
+    .pb-table td:nth-child(2) { white-space: nowrap; }
+    .pb-table td.reward { font-family: var(--mono); color: var(--text); min-width: 9.5em; }
     .pb-table tr:last-child td { border-bottom: none; }
+    /* Phones: each tier becomes a stacked card (tier + severity, impact, reward). */
+    @media (max-width: 640px) {
+      .pb-table { min-width: 0; }
+      .pb-table thead { display: none; }
+      .pb-table tr { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 6px;
+        padding: 14px 0; border-bottom: var(--bw) solid var(--border); }
+      .pb-table tr:last-child { border-bottom: none; }
+      .pb-table td { display: block; padding: 0; border: none; }
+      .pb-table td:nth-child(2) { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-2); align-self: center; }
+      .pb-table td:nth-child(3), .pb-table td.reward { grid-column: 1 / -1; }
+      .pb-table td.reward { min-width: 0; }
+      .pb-table td.reward::before { content: "Reward · "; color: var(--text-3); }
+    }
     .pb-scope { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
     .pb-scope-card { background: var(--bg2); border: var(--bw) solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; }
     .pb-scope-card h3 { font-size: 15px; margin-bottom: 10px; }
@@ -245,7 +259,7 @@
               <tr><td class="tier">T2</td><td>Low</td><td>Recoverable settlement or liveness DoS lasting more than one round, with no funds lost: keeper failures, VRF stall or re-request griefing, gas growth that can block settlement or claims.</td><td class="reward">$50 – $100 (min $50)</td></tr>
               <tr><td class="tier">T3</td><td>Medium</td><td>Value routed to the wrong place or mis-split (buyback, lapse, pot / escrow / refund accounting). Funds frozen for more than one round (6 hours) and up to 24 hours. Off-chain-signaling governance manipulation.</td><td class="reward">$100 – $250 (min $100)</td></tr>
               <tr><td class="tier">T4</td><td>High</td><td>TIMBS minted without authority or past the cap; DEX <code>k</code>-invariant break or taking other LPs' share; reward-solvency break; whitelist bypass; user funds frozen for more than 24 hours; theft of rewards or yield not yet paid to anyone.</td><td class="reward">$250 – $450 (min $250)</td></tr>
-              <tr><td class="tier">T5</td><td>Critical</td><td>Direct theft, or permanent freezing, of funds the contracts hold (ticket principal, pot and winnings, vault, treasury, the pair, staked or locked tokens); prize-outcome manipulation; taking a trusted role without its key.</td><td class="reward">10% of funds at risk, min $450, max $500 (cap)</td></tr>
+              <tr><td class="tier">T5</td><td>Critical</td><td>Direct theft, or permanent freezing, of funds the contracts hold (ticket principal, pot and winnings, vault, treasury, the pair, staked or locked tokens); prize-outcome manipulation; taking a trusted role without its key.</td><td class="reward">10% of funds at risk (min $450, max $500 cap)</td></tr>
             </tbody>
           </table>
         </div>
