@@ -7,21 +7,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Faucet — TimbSwap</title>
-  <meta name="description" content="Active-ticket keep-alive faucet on TimbSwap — a testnet TIMBS drip for live players on Arbitrum Sepolia." />
+  <meta name="description" content="Keep-alive ETH faucet for TimbSwap players with an Active ticket: half to your wallet for gas, half to the prize pot." />
   <link rel="canonical" href="https://timbswap.xyz/faucet/" />
   <meta name="theme-color" content="#0b0f14" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="TimbSwap" />
   <meta property="og:title" content="Faucet — TimbSwap" />
-  <meta property="og:description" content="Active-ticket keep-alive faucet on TimbSwap — a testnet TIMBS drip for live players." />
+  <meta property="og:description" content="Keep-alive ETH faucet for TimbSwap players with an Active ticket: half to your wallet for gas, half to the prize pot." />
   <meta property="og:url" content="https://timbswap.xyz/faucet/" />
   <meta property="og:image" content="https://timbswap.xyz/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Faucet — TimbSwap" />
-  <meta name="twitter:description" content="Active-ticket keep-alive faucet on TimbSwap — a testnet TIMBS drip for live players." />
+  <meta name="twitter:description" content="Keep-alive ETH faucet for TimbSwap players with an Active ticket: half to your wallet for gas, half to the prize pot." />
   <meta name="twitter:image" content="https://timbswap.xyz/og.png" />
   <link rel="preload" href="../assets/fonts/SpaceGrotesk-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../assets/fonts/fonts.css?v=20261212" />
@@ -149,42 +149,28 @@
           reset and can claim again straight away.
         </p>
 
-        <!-- Shown only when the mainnet-TIMB airdrop leg is live (config.js:
-             window.AIRDROP_ENABLED). faucet.js toggles it. -->
-        <div id="faucet-airdrop" class="faucet-airdrop" hidden>
-          <div class="faucet-airdrop-badge">+ real TIMB</div>
-          <p>
-            Each claim also sends you <strong>1 TIMB on Arbitrum One</strong> (mainnet)
-            — a pre-launch reward for testnet players. It arrives within a few minutes.
-            <br />
-            <span class="faucet-airdrop-fine">
-              It is <strong>not tradeable through TimbSwap yet</strong> — there's no
-              liquidity pool until the mainnet game starts. One per round, subject to a
-              hard cap, and the reward can change or end at any time.
-            </span>
-          </p>
-        </div>
       </div>
     </div>
 
     <!-- ─── Disclaimers ───────────────────────────────────────────────────── -->
     <div class="faucet-disclaimer">
-      <p><strong>Capped beta — please read.</strong></p>
+      <p><strong><span data-net="sepolia">Testnet — please read.</span><span data-net="mainnet">Capped beta — please read.</span></strong></p>
       <ul>
         <li><strong>Unaudited.</strong> The faucet contract is
           pre-audit. Interact only with what you're comfortable risking.</li>
-        <li data-timbs><strong>Testnet tokens have no value.</strong> The TIMBS drip is on
-          Arbitrum Sepolia — testnet tokens, not real money; they cannot be sold
+        <li data-net="sepolia"><strong>Testnet tokens have no value.</strong> Everything here is on
+          Arbitrum Sepolia — test tokens, not real money; they cannot be sold
           or bridged.</li>
-        <li><strong>Not an investment.</strong> TIMB is a utility/participation
-          token, distributed free; nothing here is an offer, solicitation, or a
-          promise of value, liquidity, or return.</li>
+        <li><strong>Not an investment.</strong> The drip is a small gas rebate for
+          players; nothing here is an offer, solicitation, or a promise of value,
+          liquidity, or return.</li>
         <li><strong>Eligibility &amp; caps.</strong> Claims require a live Active
           ticket, are limited to once per 24h, and are subject to on-chain caps.
           Rewards may be reduced, paused, or ended at any time.</li>
         <li><strong>Privacy.</strong> A Cloudflare Turnstile human-check runs on
-          claim; your wallet address is recorded to enforce the cooldown and to
-          send the reward. No other personal data is collected. If you signed in
+          claim, and Cloudflare receives your IP address for it. Your wallet
+          address and ticket are recorded to enforce the cooldown and send the
+          drip; claims also count toward Timber Points where quests are open. If you signed in
           with email, that email is held by Privy (the sign-in provider), not by
           the faucet.</li>
         <li>Use at your own risk, and only in compliance with the laws that apply
@@ -210,6 +196,6 @@
   </footer>
 
   <script>document.write('<script src="../config.js?t=' + Date.now() + '"><\/script>');</script>
-  <script src="faucet.js?v=20261018a"></script>
+  <script src="faucet.js?v=20261214a"></script>
 </body>
 </html>
