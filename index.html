@@ -136,7 +136,7 @@
       <!-- At-a-glance credentials — the words a DeFi native scans for. -->
       <div class="hero-creds" aria-label="What TimbSwap is">
         <span class="hero-cred">Open-source</span>
-        <span class="hero-cred">Decentralized</span>
+        <span class="hero-cred">On-chain</span>
         <span class="hero-cred">Permissionless</span>
         <span class="hero-cred">Non-custodial</span>
         <span class="hero-cred">EVM Native</span>
@@ -169,7 +169,7 @@
     <div class="flow-step">
       <span class="flow-emoji">🔄</span>
       <span class="flow-title">Swap</span>
-      <span class="flow-desc">Trade any pair. Each trade nudges the meter — that's your play.</span>
+      <span class="flow-desc">Trade an eligible pair. Each eligible trade nudges the meter — that's your play.</span>
     </div>
     <span class="flow-arrow" aria-hidden="true">→</span>
     <div class="flow-step">
@@ -194,7 +194,8 @@
     <p class="engine-sub">
       Swap, stake, farm, play — separate pages, one loop. What the protocol
       earns is swept back to the people who generate it, every six rounds, in a
-      fixed order. Rewards are funded by real inflow, never printed.
+      fixed order. Rewards are never minted beyond the fixed supply: Era-1 emissions
+      come from the genesis allocation, later ones from inflow.
     </p>
     <div class="engine-loop">
       <div class="engine-row">
@@ -207,7 +208,7 @@
         <div class="engine-node">
           <div class="en-step">02 · COLLECT</div>
           <div class="en-title">Treasury and Yield Vault</div>
-          <div class="en-sub">Tickets held in game encourage more of the vault to flow into the pot. Backing visible on-chain.</div>
+          <div class="en-sub">Active tickets add a treasury-funded yield to the pot. Backing visible on-chain.</div>
         </div>
         <div class="engine-link" aria-hidden="true"></div>
         <div class="engine-node">
@@ -224,7 +225,7 @@
       </div>
       <div class="engine-return" aria-hidden="true"></div>
       <div class="engine-return-label">
-        ↺ swept every <strong>6 rounds</strong> · accrual halts at <strong>99%</strong> of obligations — it can't promise what it can't pay
+        ↺ swept every <strong>6 rounds</strong> · the boosted farm stops accruing at <strong>99%</strong> of its reserve, so it can't promise what it can't pay
       </div>
     </div>
   </section>
@@ -258,13 +259,13 @@
     <div class="feature-card">
       <div class="feature-icon">◎</div>
       <h3>Prize Game</h3>
-      <p>Set a 6-character string. Every eligible swap nudges the scroll. Match the frozen window at settlement to win the pot.</p>
+      <p>Set a 6-character string. Every eligible swap nudges the scroll. Match the frozen window at settlement to split the pot.</p>
       <a href="/compete/" class="feature-link">Compete →</a>
     </div>
     <div class="feature-card" data-timbs>
       <div class="feature-icon">⬡</div>
       <h3>Farm & Stake</h3>
-      <p>Single-asset TIMBS staking or LP farming. Earn TIMBS distributions and a share of buyback proceeds.</p>
+      <p>Single-asset TIMBS staking or LP farming. TIMBS rewards funded from the treasury and part of buybacks, at rates the owner sets.</p>
       <a href="/farm/" class="feature-link">Earn →</a>
     </div>
     <div class="feature-card nav-off" data-timbs>
@@ -285,30 +286,30 @@
       </div>
       <div class="why-card">
         <h3>Trades do more than <span class="w-green">trade</span></h3>
-        <p>On a plain DEX a swap just swaps. Here every eligible swap also plays: it pushes the live meter toward a pot that pays winners from yield — not from anyone's deposit.</p>
+        <p>On a plain DEX a swap just swaps. Here every eligible swap also plays: it pushes the live meter toward a pot funded by swap fees, vault yield and lapsed deposits.</p>
       </div>
       <div class="why-card">
-        <h3>Rewards are earned, not <span class="w-green">printed</span></h3>
-        <p>Emissions replenish only from real treasury inflow, under a fixed 100M supply cap and a solvency stop at 99% of obligations. There is no inflation faucet.</p>
+        <h3>Rewards have a hard <span class="w-green">cap</span></h3>
+        <p>Emissions come from the genesis allocation in Era 1 and from treasury inflow after, never beyond the fixed 100M supply; the boosted farm also stops accruing at 99% of its reserve.</p>
       </div>
     </div>
   </section>
 
-  <!-- Your incentive cycle: TIMBS is the emission worth earning, and the
+  <!-- Your incentive cycle: TIMBS is what the engine pays out, and the
        waterfall pours one inflow through every basin — tides lift all boats. -->
   <section class="cycle" aria-label="Your incentive cycle" data-timbs>
     <div class="engine-eyebrow">YOUR INCENTIVE CYCLE</div>
-    <h2>Earn the emission worth playing for.</h2>
+    <h2>Earn TIMBS by making the market work.</h2>
     <p class="cycle-sub">
-      TIMBS is what the engine pays out. You're rewarded for making the market
-      work — and the same position gives you a live shot at the pot.
+      TIMBS is what the engine pays out, for providing liquidity and staking.
+      Playing a round is separate: a ticket is your entry to the pot.
     </p>
     <div class="cycle-grid">
       <div class="cycle-steps">
         <div class="cycle-step"><span class="cs-n">01</span><div><div class="cs-t">Trade or provide</div><div class="cs-d">Every swap and every pool you deepen feeds the engine.</div></div></div>
-        <div class="cycle-step"><span class="cs-n">02</span><div><div class="cs-t">Earn TIMBS</div><div class="cs-d">Emissions flow to the work: volume, liquidity, staking.</div></div></div>
-        <div class="cycle-step"><span class="cs-n">03</span><div><div class="cs-t">Stake it back</div><div class="cs-d">Staked TIMBS and LP compound your claim on the next sweep.</div></div></div>
-        <div class="cycle-step"><span class="cs-n">04</span><div><div class="cs-t">Better odds, bigger share</div><div class="cs-d">Eligible trades push the meter — skin in the game is your ticket to the pot.</div></div></div>
+        <div class="cycle-step"><span class="cs-n">02</span><div><div class="cs-t">Earn TIMBS</div><div class="cs-d">Emissions flow to liquidity and staking, in waterfall order.</div></div></div>
+        <div class="cycle-step"><span class="cs-n">03</span><div><div class="cs-t">Stake it back</div><div class="cs-d">Staked TIMBS and LP earn a share of the next sweep.</div></div></div>
+        <div class="cycle-step"><span class="cs-n">04</span><div><div class="cs-t">Play the round</div><div class="cs-d">Eligible trades push the meter; a ticket is your entry to the pot.</div></div></div>
       </div>
       <div class="cascade" role="img" aria-label="The waterfall: the treasury's collected inflow fills the farm basin first, then staking, then boost — when the tide comes in, every basin rises.">
         <div class="cascade-title">THE WATERFALL</div>
@@ -318,55 +319,55 @@
           <div class="basin b2"><div class="basin-cup"><div class="basin-fill"></div></div><span class="basin-name">STAKING</span><span class="basin-ord">poured second</span></div>
           <div class="basin b3"><div class="basin-cup"><div class="basin-fill"></div></div><span class="basin-name">BOOST</span><span class="basin-ord">poured last</span></div>
         </div>
-        <p class="cascade-cap">One inflow — swap fees and buybacks pooled by the <strong>treasury</strong> — poured in fixed order. When the tide comes in, <strong>every basin rises</strong>; none can be promised more than the water that arrived. The boost basin opens after the airdrop launch campaign; today TIMBS staking and the TIMBS/ETH farm are the seats.</p>
+        <p class="cascade-cap">One inflow — swap fees and buybacks pooled by the <strong>treasury</strong> — poured in fixed order. When the tide comes in, <strong>every basin rises</strong>; none can be promised more than the water that arrived. The boost basin opens later; today TIMBS staking and the TIMBS/ETH farm are the reward pools.</p>
       </div>
     </div>
   </section>
 
-  <!-- The spread that refills: arbitrage closes; the incentive structure recurs. -->
-  <section class="edge" aria-label="The spread that refills" data-timbs>
-    <div class="engine-eyebrow">THE WIDER ARBITRAGE</div>
-    <h2>Traders chase spreads that close. This one refills.</h2>
+  <!-- On the protocol's clock: market gaps close; rounds and sweeps recur on a schedule. -->
+  <section class="edge" aria-label="On the protocol's clock" data-timbs>
+    <div class="engine-eyebrow">ON THE PROTOCOL'S CLOCK</div>
+    <h2>Market gaps close. The rounds keep coming.</h2>
     <div class="edge-grid">
       <div class="edge-card closes">
-        <div class="ec-tag">CLASSIC ARBITRAGE</div>
+        <div class="ec-tag">A PRICE GAP</div>
         <svg viewBox="0 0 400 84" aria-hidden="true">
           <path class="edge-line edge-dash" d="M0,14 L210,40" />
           <path class="edge-line edge-dash" d="M0,70 L210,44" />
           <path class="edge-line" d="M210,42 L400,42" />
         </svg>
-        <p>A price gap opens, the fastest bot takes it, and the edge is <strong>gone in a block</strong>. One winner, once.</p>
+        <p>A price gap opens, the fastest bot takes it, and the gap is <strong>gone in a block</strong>. One winner, once.</p>
       </div>
       <div class="edge-card refills">
-        <div class="ec-tag">THE TIMBSWAP SPREAD</div>
+        <div class="ec-tag">THE TIMBSWAP SCHEDULE</div>
         <svg viewBox="0 0 400 84" aria-hidden="true">
           <path class="edge-line hot" d="M0,70 L52,26 L66,70 L118,26 L132,70 L184,26 L198,70 L250,26 L264,70 L316,26 L330,70 L382,26 L396,70" />
         </svg>
-        <p>Rewarded volume, funded emissions, and prize odds — an edge that <strong>resets every six rounds</strong>, open to anyone, not just the fastest machine.</p>
+        <p>A new round every six hours and a reward sweep <strong>every six rounds</strong> — on a fixed schedule, open to anyone, not just the fastest machine.</p>
       </div>
     </div>
 
     <div class="edge-lower">
       <div class="edge-panel gen">
-        <div class="ep-tag">EVEN ON A FLAT DAY</div>
-        <h3>The edge is generated, not discovered.</h3>
-        <p class="edge-lead">Classic arbitrage needs a dislocation — it only exists when volume or volatility opens a gap. TimbSwap's edge runs on the <strong>protocol's clock, not the market's</strong>, so opportunity persists when the tape is quiet.</p>
+        <div class="ep-tag">EVEN ON A QUIET DAY</div>
+        <h3>The schedule doesn't wait for volatility.</h3>
+        <p class="edge-lead">A price gap only exists when volume or volatility opens one. TimbSwap runs on the <strong>protocol's clock, not the market's</strong>, so rounds and sweeps keep going when the tape is quiet.</p>
         <ul class="edge-list">
-          <li><strong>Emissions still flow.</strong> The epoch sweep runs every six rounds regardless of volume — LP and staking rewards don't need volatility to appear.</li>
-          <li><strong>The round still turns.</strong> Segments lock on a timer; on a slow day, fewer players nudge the meter, so the ones who show up face <strong>better odds</strong> on the pot.</li>
-          <li><strong>The pot still grows.</strong> Deposited capital earns yield in the vault whether or not anyone trades, so the prize accrues on flat days too.</li>
-          <li><strong>Thin volume still compounds.</strong> Whatever trading does happen routes through your liquidity and refills the treasury that feeds the waterfall.</li>
+          <li><strong>The sweep still runs.</strong> The epoch sweep runs every six rounds regardless of volume and pays out what was collected; with little inflow, rewards are smaller.</li>
+          <li><strong>The round still turns.</strong> Segments lock on a timer. On a slow day fewer tickets are in play, so a win is likely shared with fewer tickets.</li>
+          <li><strong>The pot still grows.</strong> Vault yield accrues on a timer, so the pot grows even when few people trade, just more slowly.</li>
+          <li><strong>Thin volume still counts.</strong> Whatever trading does happen earns LP fees and adds to the treasury that feeds the waterfall.</li>
         </ul>
       </div>
       <aside class="edge-panel risk">
         <div class="ep-tag">THE RISKS</div>
         <h3>What you're taking on.</h3>
         <ul class="edge-list">
-          <li><strong>Impermanent loss.</strong> Providing liquidity carries IL — larger on thin or volatile pairs (boosted farms, once they open after the airdrop launch campaign, are the highest-risk seat).</li>
-          <li><strong>Emissions vary.</strong> The rate moves with the waterfall and total staked; if inflow runs short the tail (boost) can go unfunded — and boost stays closed until the airdrop launch campaign ends. <span data-net="sepolia">Testnet</span><span data-net="mainnet">Beta</span> APR is illustrative, not a promise.</li>
+          <li><strong>Impermanent loss.</strong> Providing liquidity carries IL — larger on thin or volatile pairs (boosted farms, once they open, are the highest-risk pools).</li>
+          <li data-timbs><strong>Emissions vary.</strong> The rate moves with the waterfall and total staked; if inflow runs short the tail (boost) can go unfunded. APR shown is an estimate, not a promise.</li>
           <li><strong>Your deposit is yours while the ticket plays.</strong> It stays refundable for six rounds (about a day and a half) after the ticket's last round. Left unclaimed past that, it lapses: <span data-net="sepolia">70% of an ETH deposit goes to the live pot and 30% to the treasury; a TIMBS deposit goes to the treasury.</span><span data-net="mainnet">the whole deposit goes to the live pot.</span> <span data-net="sepolia">Extra rounds are paid in TIMBS and are not refundable.</span><span data-net="mainnet">Extra rounds are free in the beta (up to 6).</span></li>
           <li><strong>The game is chance-weighted.</strong> You aim a segment's class, not the exact character — the pot is never guaranteed.</li>
-          <li><strong>Token &amp; liquidity exposure.</strong> TIMBS rewards carry TIMBS price risk; staked positions are locked while staked.</li>
+          <li data-timbs><strong>Token &amp; liquidity exposure.</strong> TIMBS rewards carry TIMBS price risk, and staked TIMBS keeps that exposure until you withdraw.</li>
           <li data-net="sepolia"><strong>Unaudited testnet.</strong> Contracts are unaudited and every asset is test-only, with no monetary value.</li>
           <li data-net="mainnet"><strong>Unaudited, capped beta.</strong> The contracts are unaudited. Real value is live but bounded — small stakes, a program cap on every payout, privileged keys held by the team with no timelock delay, so an emergency pause is immediate (the timelock handoff comes with the TIMBS launch) — until the independent audit, planned with the TIMBS launch.</li>
         </ul>
@@ -417,7 +418,7 @@
           <strong>You're on the list.</strong>
           <span data-net="sepolia">Watch your inbox for the mainnet call. In the meantime the testnet is
           live — <a href="/faucet/">grab test tokens</a>, <a href="/quests/">earn points</a>, and take a round for a spin.</span><span data-net="mainnet">Watch your inbox for the launch call. In the meantime the beta is
-          live — <a href="/compete/">enter a round</a>, <a href="/quests/">earn points</a>, and claim the <a href="/faucet/">keep-alive ETH</a>.</span>
+          live — <a href="/compete/">enter a round</a> and claim the <a href="/faucet/">keep-alive ETH</a>.</span>
           <div class="wl-reset">Not you? <a href="#waitlist" id="wl-reset">Join with a different email</a></div>
         </div>
       </div>
