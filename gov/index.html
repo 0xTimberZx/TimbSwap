@@ -177,14 +177,14 @@
   <div class="gov-page">
 
     <h1 class="page-h1">Protocol</h1>
-    <p class="page-sub">Secure TimbSwap: hunt the <span data-net="sepolia">testnet bug bounty</span><span data-net="mainnet">bug bounty</span>. Governance voting is not open yet.</p>
+    <p class="page-sub">Secure TimbSwap: <span data-net="sepolia">report vulnerabilities privately; the testnet bug bounty has closed</span><span data-net="mainnet">hunt the bug bounty</span>. Governance voting is not open yet.</p>
 
     <!-- Voting tab removed 2026-09-27 (bounty report TS-001): there is no governance
          contract deployed yet; the configured address was a deprecated router.
          Restore from git history when governance ships. -->
     <section class="proto-panel" id="tab-bounty">
-      <p class="pb-lead">Break it before mainnet does — and get paid for reporting it. Hunt the TimbSwap contracts <span data-net="sepolia">on Arbitrum Sepolia testnet, where nothing is at real risk,</span><span data-net="mainnet">in the capped beta on Arbitrum One, where real value is live but bounded,</span> and earn rewards for responsibly disclosed vulnerabilities that harden the protocol ahead of its audit and launch.</p>
-<p class="pb-note" data-net="sepolia"><strong class="pb-deadline">The testnet bounty closes on 26 October 2026 at 23:59 UTC.</strong> Reports received after that are not eligible. Tier counts, and therefore every payout, are calculated once the program closes; each accepted reporter is emailed their calculation before anything is sent.</p>
+      <p class="pb-lead"><span data-net="sepolia">Break it before mainnet does. The testnet program has closed; the capped-beta program on Arbitrum One opens with the beta and pays for responsibly disclosed vulnerabilities that harden the protocol ahead of its audit and launch. Security reports are welcome now at devhub@timbswap.xyz.</span><span data-net="mainnet">Break it before mainnet does — and get paid for reporting it. Hunt the TimbSwap contracts in the capped beta on Arbitrum One, where real value is live but bounded, and earn rewards for responsibly disclosed vulnerabilities that harden the protocol ahead of its audit and launch.</span></p>
+<p class="pb-note" data-net="sepolia"><strong class="pb-deadline">The testnet bounty closed on 26 October 2026 at 23:59 UTC.</strong> Reports received after that are not eligible for testnet rewards. Tier counts, and therefore every payout, are calculated after the close; each accepted reporter is emailed their calculation before anything is sent.</p>
 
       <div class="pb-stats">
         <div class="pb-stat"><div class="v">up to $500</div><div class="l">top-tier cap — the pool's live funding is shown below</div></div>
@@ -228,7 +228,7 @@
 
       <div class="pb-section">
         <h2>Overview</h2>
-        <p><span data-net="sepolia">TimbSwap runs on <strong>Arbitrum Sepolia testnet</strong>: every token is a test asset with <strong>no monetary value</strong>, and the contracts are <strong>unaudited</strong>. This bounty runs <em>now</em> — before the independent audit and any mainnet launch — so vulnerabilities get found and fixed while nothing real is at stake.</span><span data-net="mainnet">TimbSwap runs a <strong>capped beta on Arbitrum One</strong>: real value is live but bounded — small stakes, a program cap on every payout, privileged keys held by the team with no timelock delay so an emergency pause is immediate (the timelock handoff comes with the TIMBS launch) — and the contracts are <strong>unaudited</strong>. This bounty runs <em>now</em>, before the independent audit and the full launch, so vulnerabilities get found and fixed while the value at risk is small.</span> The contracts are open-source on the <a href="../source/">Source page</a>, each cross-linked to its verified code on Arbiscan and Sourcify, and their deployed <span data-net="sepolia">testnet </span><span data-net="mainnet"></span>addresses are in the <a href="../docs/#authenticity">Docs address table</a>.</p>
+        <p><span data-net="sepolia">TimbSwap runs on <strong>Arbitrum Sepolia testnet</strong>: every token is a test asset with <strong>no monetary value</strong>, and the contracts are <strong>unaudited</strong>. The testnet bounty ran before the independent audit and any mainnet launch, so vulnerabilities got found and fixed while nothing real was at stake; it closed on 26 October 2026.</span><span data-net="mainnet">TimbSwap runs a <strong>capped beta on Arbitrum One</strong>: real value is live but bounded — small stakes, a program cap on every payout, privileged keys held by the team with no timelock delay so an emergency pause is immediate (the timelock handoff comes with the TIMBS launch) — and the contracts are <strong>unaudited</strong>. This bounty runs <em>now</em>, before the independent audit and the full launch, so vulnerabilities get found and fixed while the value at risk is small.</span> The contracts are open-source on the <a href="../source/">Source page</a>, each cross-linked to its verified code on Arbiscan and Sourcify, and their deployed <span data-net="sepolia">testnet </span><span data-net="mainnet"></span>addresses are in the <a href="../docs/#authenticity">Docs address table</a>.</p>
         <div class="pb-callout warn">
           <strong>Report privately — do not open a public issue.</strong> Prefer your own local fork; don't grief, spam, or DoS the shared <span data-net="sepolia">Arbitrum Sepolia</span><span data-net="mainnet">Arbitrum One</span> deployment, the faucet, or the keeper that other players and hunters rely on. Severity is judged by the impact a bug <em>would</em> have with real funds, so a drain-class finding is rewarded as such even though it's caught <span data-net="sepolia">on testnet</span><span data-net="mainnet">in the capped beta</span>. Bands and cap rise for the mainnet program after the audit.
         </div>
@@ -263,7 +263,7 @@
               <li><strong>DEX core</strong> — TimbSwapFactory, TimbSwapRouter, the TIMBS/WETH pair.</li>
               <li><strong>Prize game</strong> — TimbPrize, GameRegistry, PrizeEscrow, VRFEntropy, EligibleTokenRegistry.</li>
               <li><strong>Token &amp; incentives</strong> — TIMBSToken, TimbStaking, TimbFarm, TimbBoostFarm, TimbLockVault, TimbYieldVault, TimbTreasury.</li>
-              <li><strong>Governance</strong> — TimbGovernance (deployed; voting not open). TimelockController joins scope when it is deployed at the TIMBS launch.</li>
+              <li><strong>Governance</strong> — TimbGovernance (deployed; voting not open), TimelockController (deployed; takes ownership at the TIMBS launch).</li>
               <li>A frontend bug that can <strong>misdirect or drain funds</strong> (wrong address in <code>config.js</code>, an unbounded approval, chain/network confusion).</li>
             </ul>
           </div>
@@ -311,7 +311,7 @@
         <h2>Why hunt now</h2>
         <p>This is the ground-floor moment. Every bug surfaced <span data-net="sepolia">on testnet is one that never reaches mainnet</span><span data-net="mainnet">in the capped beta is one that never reaches the full launch</span> — and the hunters who show up early get more than the payout:</p>
         <ul>
-          <li><strong>Get paid now.</strong> Real USDT for issues caught while <span data-net="sepolia">nothing is at real risk</span><span data-net="mainnet">stakes are small and capped</span> — a rare bounty you can hunt without racing a live exploit.</li>
+          <li><span data-net="sepolia"><strong>Get paid in the beta.</strong> Real USDT once the capped-beta program opens, while stakes are small and capped</span><span data-net="mainnet"><strong>Get paid now.</strong> Real USDT for issues caught while stakes are small and capped</span> — a rare bounty you can hunt without racing a live exploit.</li>
           <li><strong>Priority allowlist.</strong> Researchers get early scope updates and first look at the expanded <em>mainnet</em> program — bigger bands and cap — once the audit clears.</li>
           <li><strong>Recognition.</strong> The first valid reporter of a unique issue is credited; the reputation carries into the mainnet program.</li>
         </ul>

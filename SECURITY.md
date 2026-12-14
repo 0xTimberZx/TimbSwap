@@ -26,7 +26,7 @@ independent audit is pending.
 1. Email the report to devhub@timbswap.xyz with: affected contract(s) +
    address, a description, impact, and a **proof of concept** (a Foundry test
    or a fork script is ideal).
-2. We acknowledge within **72 hours**, trap-triage severity, and keep you
+2. We acknowledge within **72 hours**, triage severity, and keep you
    updated through the fix.
 3. Please give us **up to 90 days** (or until a fix ships, whichever is sooner)
    before any public disclosure. Coordinated disclosure only.
@@ -41,13 +41,16 @@ The **deployed Arbitrum One contracts** recorded in
 
 - **DEX core** — `TimbSwapFactory`, `TimbSwapRouter`, the TIMBS/WETH pair.
 - **Prize game** — `TimbPrize`, `GameRegistry`, `PrizeEscrow`, `VRFEntropy`,
-  `EligibleTokenRegistry`.
+  `EligibleTokenRegistry`, and `GasFaucet` (the keep-alive faucet the beta
+  deploy adds on Arbitrum One).
 - **Token & incentives** — `TIMBSToken`, `TimbStaking`, `TimbFarm`,
-  `TimbLockVault`, `TimbYieldVault`, `TimbTreasury`.
+  `TimbLockVault`, `TimbYieldVault`, `TimbTreasury`, and `TimbBoostFarm`
+  (once deployed and listed in `MAINNET_ADDRESSES.md`).
 - **Governance** — `TimbGovernance`, `TimelockController`.
-- **Airdrop** *(once deployed and listed in `MAINNET_ADDRESSES.md`)* —
-  `TimbAirdropDistributor`, the Arbitrum One sink for the testnet-claim →
-  mainnet-TIMB airdrop. It custodies a small pre-funded TIMB float behind
+- **Airdrop** *(deployed and listed in `MAINNET_ADDRESSES.md`; paused until it
+  is redeployed from the fixed source for the TIMBS launch)* —
+  `TimbAirdropDistributor`, a capped distributor for faucet-claim rewards on
+  Arbitrum One. It custodies a small pre-funded TIMB float behind
   `totalCap` / `perRoundCap` / a one-way `claimed[round][recipient]` flag.
   In scope: draining or exceeding the float or caps, paying an address twice,
   bypassing the dispatcher/owner gate or the pause.
@@ -70,7 +73,7 @@ settlement/liveness griefing.
   on-chain payment** lands in T3–T4 — and that requires a contract bug, which
   is in scope above.
   (During the capped beta client telemetry is **localStorage-only** — no network
-  sink, so no user-data pipeline to exploit; if an aggregated sink is re-enabled
+  sink, so there is no telemetry pipeline to exploit; if an aggregated sink is re-enabled
   post-audit it will be hardened and brought explicitly into scope.)
 - **Unsupported token classes.** The AMM is Uniswap V2-style and, like V2, does
   not support fee-on-transfer, rebasing or ERC-777 hook tokens. A swap, add or
@@ -127,7 +130,7 @@ accepted report in its tier. The Protocol page carries the testnet terms in full
 |---|---|---|---|
 | **T1** | UI / display | A display or labelling bug that could **mislead a user into a losing on-chain action** (e.g. wrong pot/price/reward numbers shown). Pure cosmetic issues are out of scope. | **credit + up to $50** |
 | **T2** | Operational / fallback | Keeper/automation failures, the observability events firing (`YieldHarvestFailed`, `PotShareForwardFailed`, …), VRF stall / `rerequest` griefing, **recoverable** settlement/liveness DoS. Value stuck or degraded, not lost. | **$50 – $100** |
-| **T3** | Misrouting / contractual | Value routed to the wrong place or mis-split: buyback 5/20/75, lapse 70/30, pot/escrow/refund accounting. Bounded, usually per-round. Off-chain-signaling **governance** manipulation (voting-power/quorum bypass) lands here — real authority is the timelock/multisig, so it cannot directly move funds during beta. **Airdrop:** a duplicate payment to one address (`claimed[]` bypass) or a `perRoundCap` breach — bounded by `totalCap`. | **$100 – $250** |
+| **T3** | Misrouting / contractual | Value routed to the wrong place or mis-split: buyback 5/20/75, the lapse split (70/30 by default, 100% to the pot in the beta), pot/escrow/refund accounting. Bounded, usually per-round. Off-chain-signaling **governance** manipulation (voting-power/quorum bypass) lands here — votes are signaling only and cannot move funds; real authority is the owner keys (team-held in the beta, the timelock from the TIMBS launch). **Airdrop:** a duplicate payment to one address (`claimed[]` bypass) or a `perRoundCap` breach — bounded by `totalCap`. | **$100 – $250** |
 | **T4** | Token & DEX structural | TIMBS mint/inflate/cap- or transfer-cap-bypass, whitelist bypass, DEX `k`-invariant break, **reward-solvency** break (paying tokens the contract doesn't hold), LP theft. **Airdrop:** draining the distributor float, exceeding `totalCap`, or calling `distribute()` without the dispatcher/owner key or through the pause. | **$250 – $450** |
 | **T5** | Deep exploit / drain | Full drain of `PrizeEscrow` / `TimbYieldVault` / `TimbTreasury` / the pair; **prize-outcome manipulation** (predicting or biasing the VRF draw); owner/privilege escalation; chained multi-contract exploit. | **up to $500** (program cap) |
 
@@ -146,7 +149,8 @@ each covering a different class of bug:
 - **Flow bugs** siphon what *moves through* a round — ticket entries, pot
   contributions, lapse splits, buyback throughput. The **6-hour round frame**
   bounds these: realizable value ≈ one round's flow × the few rounds before
-  monitoring + a multisig `pause()` stop it (see
+  monitoring (the solvency watchdog alerts the owner) and an owner `pause()`
+  stop it (see
   the capped-beta guardrails notes; shared with auditors, not published).
   The haul is small, so a T2–T3 bounty dominates. Most of the game-mechanic
   surface is here.
