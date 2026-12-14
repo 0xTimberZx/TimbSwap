@@ -231,6 +231,57 @@ const NET_LABEL  = NET_IS_MAINNET ? "Arb One" : "Arb Sepolia";
   else wire();
 })();
 
+// ─── Screen reader support ───────────────────────────────────────────────────
+// announce(msg): read a result out through a polite live region. Transaction
+// results otherwise show only as button text, which screen readers don't
+// read out when it changes.
+const announce = (() => {
+  let region = null;
+  const make = () => {
+    if (region || !document.body) return;
+    region = document.createElement("div");
+    region.className = "sr-only";
+    region.setAttribute("role", "status");
+    region.setAttribute("aria-live", "polite");
+    document.body.appendChild(region);
+  };
+  // The region has to exist before its text changes, or nothing is read.
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", make);
+    else make();
+  }
+  return (msg) => {
+    try {
+      make();
+      region.textContent = "";
+      setTimeout(() => { region.textContent = msg; }, 50); // repeat messages are read again
+    } catch {}
+  };
+})();
+
+(function srStates() {
+  if (typeof document === "undefined") return;
+  // Toggle and preset buttons that show their state with a class: mark them
+  // data-pressed-class="<class>" and aria-pressed follows that class.
+  const sync = (el) => el.setAttribute("aria-pressed", String(el.classList.contains(el.dataset.pressedClass)));
+  const init = () => {
+    document.querySelectorAll("[data-pressed-class]").forEach(sync);
+    new MutationObserver((ms) => {
+      for (const m of ms) if (m.target.dataset && m.target.dataset.pressedClass) sync(m.target);
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+  // Non-button elements given role="button" (e.g. "Balance: …" fills the max
+  // amount): Enter and Space click them, as they would a real button.
+  document.addEventListener("keydown", (e) => {
+    const el = e.target;
+    if (e.defaultPrevented || !el || !el.getAttribute || el.getAttribute("role") !== "button") return;
+    if (el.tagName === "BUTTON" || el.tagName === "A" || el.tagName === "INPUT") return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click(); }
+  });
+})();
+
 // ─── Capped beta: TIMBS not yet in circulation ───────────────────────────────
 // The beta runs ETH-only (dev-docs/BETA_ETH_ONLY.md): TIMBS is deployed but not
 // distributed, so every TIMBS surface stays hidden until this flips to true.
@@ -1822,6 +1873,7 @@ function showTxError(btn, err) {
       btn.parentNode.insertBefore(el, btn.nextSibling);
     }
     el.textContent = "Wallet said: " + info.message + (info.code !== null ? " (code " + info.code + ")" : "") + " ";
+    announce("Wallet said: " + info.message);
     const copy = document.createElement("a");
     copy.href = "#"; copy.textContent = "Copy details";
     copy.style.cssText = "color:var(--blue);white-space:nowrap;";

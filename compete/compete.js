@@ -1109,6 +1109,7 @@ async function handleSubmitEntry() {
     DebugHub.logCheckpoint("Prize:Entry Confirmed", "pass");
 
     btn.textContent = replacing ? "Entry updated ✓" : "Entry submitted ✓";
+    if (typeof announce === "function") announce(replacing ? "Entry updated." : "Entry submitted.");
 
     document.getElementById("entry-string").value = "";
     extraRounds = 0;
@@ -1708,12 +1709,14 @@ async function handleSettleNow() {
     // only if the round or segment actually moved.
     const advanced = currentRoundNum !== before.round || currentSegmentNum !== before.segment;
     if (btn) btn.textContent = settleDoneCopy(settleStage, advanced, currentRoundNum);
+    if (typeof announce === "function") announce(settleDoneCopy(settleStage, advanced, currentRoundNum).replace(" ✓", ""));
     setTimeout(() => { if (btn) { btn.disabled = false; renderAdvancePreview(); } }, advanced ? 1500 : 4000);
   } catch (err) {
     await pollRoundState();
     if (!advanceInSettlement) {
       // Someone else's settle landed first — that's a win, not a failure.
       DebugHub.logCheckpoint("Prize:Settle Raced", "pass");
+      if (typeof announce === "function") announce("Already settled.");
       if (btn) { btn.textContent = "Already settled ✓"; setTimeout(() => { btn.disabled = false; renderAdvancePreview(); }, 1500); }
       return;
     }
@@ -1740,6 +1743,7 @@ async function handleAdvance() {
     await confirmTx(await router.advanceScroll(count, { ...gas, nonce }));
     DebugHub.logCheckpoint("Prize:Advance Confirmed", "pass");
     if (btn) btn.textContent = "Advanced ✓";
+    if (typeof announce === "function") announce("Advanced.");
     await pollRoundState();
     setTimeout(() => { if (btn) { btn.disabled = false; renderAdvancePreview(); } }, 1500);
   } catch (err) {
@@ -1783,6 +1787,7 @@ async function handleClaimWinnings(round) {
     await confirmTx(await prize.claimWinnings(round, { ...gas, nonce }));
     DebugHub.logCheckpoint("Prize:Claim Confirmed", "pass");
     if (btn) btn.textContent = "Claimed ✓";
+    if (typeof announce === "function") announce("Winnings claimed.");
     await loadPastRounds();
   } catch (err) {
     DebugHub.logError("handleClaimWinnings", err);

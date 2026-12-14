@@ -335,6 +335,16 @@
 }
 .token-row:hover { background: var(--bg3); }
 .token-row:focus-visible { outline: 2px solid var(--green-text); outline-offset: -2px; background: var(--bg3); }
+/* The choose button fills the row's left side and looks like plain row
+   content; its focus ring is drawn on the whole row. */
+.token-choose {
+  display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0;
+  margin: 0; padding: 0; border: 0; background: none;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.token-choose:focus-visible { outline: none; }
+.token-row:has(.token-choose:focus-visible) { outline: 2px solid var(--green-text); outline-offset: -2px; background: var(--bg3); }
+.token-choose .token-symbol, .token-choose .token-name { display: block; }
 
 .token-logo {
   width: 36px;

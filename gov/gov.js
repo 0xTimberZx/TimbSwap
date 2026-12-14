@@ -145,6 +145,7 @@ async function handleDeposit() {
 
     document.getElementById("vp-input").value = "";
     btn.textContent = "Deposited ✓";
+    if (typeof announce === "function") announce("Voting power deposited.");
     await Promise.all([loadStats(), loadProposals()]); // independent reads — load together
     setTimeout(() => { btn.textContent = "Deposit"; btn.disabled = false; }, 2000);
 
@@ -177,6 +178,7 @@ async function handleWithdraw() {
     DebugHub.logCheckpoint("Gov:Withdraw Confirmed", "pass");
 
     btn.textContent = "Withdrawn ✓";
+    if (typeof announce === "function") announce("Voting power withdrawn.");
     await Promise.all([loadStats(), loadProposals()]); // independent reads — load together
     setTimeout(() => { btn.textContent = "Withdraw"; btn.disabled = false; }, 2000);
 

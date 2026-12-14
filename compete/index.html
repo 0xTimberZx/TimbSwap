@@ -35,13 +35,13 @@
       window.DebugHub = { startSession:()=>{}, endSession:()=>{}, logCheckpoint:()=>{}, logError:()=>{}, logPerf:()=>{}, logSecurity:()=>{} };
     }
   </script>
-  <link rel="stylesheet" href="../style.css?v=20261214h" />
+  <link rel="stylesheet" href="../style.css?v=20261214i" />
   <link rel="stylesheet" href="compete.css?v=20261214g" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <nav class="nav">
+  <nav class="nav" aria-label="Main">
     <a href="/" class="nav-logo">
       <span class="nav-logo-mark">⬡</span>
       <span class="nav-logo-text">Timb<svg class="nav-logo-s" viewBox="31 30 38 42" preserveAspectRatio="xMidYMid meet"><path d="M66 33 L41 33 L34 40 L34 44 L41 51 L59 51 L66 58 L66 62 L59 69 L34 69" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="miter" stroke-miterlimit="8" stroke-linecap="butt"/></svg>wap</span>
@@ -95,7 +95,7 @@
     </div>
   </nav>
 
-  <div class="nav-mobile-overlay" id="mobile-nav">
+  <nav class="nav-mobile-overlay" id="mobile-nav" aria-label="Site menu">
     <button class="nav-mobile-close" type="button" aria-label="Close menu" onclick="document.getElementById('mobile-nav').classList.remove('open')">CLOSE &#10005;</button>
     <div class="nav-mobile-section">DASHBOARD</div>
     <a href="../start/">Start Here</a>
@@ -111,9 +111,10 @@
     <a class="nav-off">Lock Vault</a>
     <a href="../explore/">V2 Pools</a>
     <a href="../docs/">Docs</a>
-  </div>
+  </nav>
 
   <main id="main" tabindex="-1">
+  <h1 class="sr-only">Compete</h1>
 
   <div class="compete-page">
 
@@ -187,16 +188,16 @@
 
       <div class="advance-controls">
         <div class="advance-chips" id="advance-chips">
-          <button class="adv-chip" data-n="1" onclick="setAdvanceCount(1)">+1</button>
-          <button class="adv-chip" data-n="5" onclick="setAdvanceCount(5)">+5</button>
-          <button class="adv-chip" data-n="10" onclick="setAdvanceCount(10)">+10</button>
-          <button class="adv-chip adv-chip-max" id="adv-chip-max" onclick="setAdvanceMax()">Max</button>
+          <button class="adv-chip" data-n="1" onclick="setAdvanceCount(1)" data-pressed-class="active" aria-pressed="false">+1</button>
+          <button class="adv-chip" data-n="5" onclick="setAdvanceCount(5)" data-pressed-class="active" aria-pressed="false">+5</button>
+          <button class="adv-chip" data-n="10" onclick="setAdvanceCount(10)" data-pressed-class="active" aria-pressed="false">+10</button>
+          <button class="adv-chip adv-chip-max" id="adv-chip-max" onclick="setAdvanceMax()" data-pressed-class="active" aria-pressed="false">Max</button>
         </div>
 
         <div class="advance-stepper">
-          <button onclick="adjustAdvanceCount(-1)" aria-label="Decrease">−</button>
-          <span id="advance-count-val">1</span>
-          <button onclick="adjustAdvanceCount(1)" aria-label="Increase">+</button>
+          <button onclick="adjustAdvanceCount(-1)" aria-label="Fewer advances">−</button>
+          <span id="advance-count-val" aria-live="polite">1</span>
+          <button onclick="adjustAdvanceCount(1)" aria-label="More advances">+</button>
         </div>
 
         <button id="advance-submit-btn" class="btn-advance-submit" onclick="handleAdvance()">
@@ -235,8 +236,8 @@
 
       <!-- ─── Entry Card ──────────────────────────────────────────────────── -->
       <div class="compete-card">
-        <h2 class="card-title">Set Your Entry</h2>
-        <p class="card-sub">6 characters · A–Z and 0–9 · No repeats · Plays <span id="entry-plays-round">next round</span></p>
+        <h2 class="card-title" id="entry-title">Set Your Entry</h2>
+        <p class="card-sub" id="entry-rules">6 characters · A–Z and 0–9 · No repeats · Plays <span id="entry-plays-round">next round</span></p>
 
         <input
           id="entry-string"
@@ -244,9 +245,11 @@
           type="text"
           maxlength="6"
           placeholder="ABC123"
+          aria-labelledby="entry-title"
+          aria-describedby="entry-rules entry-validation"
           oninput="onEntryInput()"
         />
-        <div id="entry-validation" class="entry-validation"></div>
+        <div id="entry-validation" class="entry-validation" aria-live="polite"></div>
 
         <!-- Token selector -->
         <div class="cost-row">
@@ -270,9 +273,9 @@
           <div class="extra-rounds-inline">
             <span class="extra-rounds-label">Extra rounds</span>
             <div class="extra-stepper-mini">
-              <button onclick="adjustExtraRounds(-1)">−</button>
-              <span id="extra-rounds-val">0</span>
-              <button onclick="adjustExtraRounds(1)">+</button>
+              <button onclick="adjustExtraRounds(-1)" aria-label="Fewer extra rounds">−</button>
+              <span id="extra-rounds-val" aria-live="polite">0</span>
+              <button onclick="adjustExtraRounds(1)" aria-label="More extra rounds">+</button>
             </div>
           </div>
           <div id="extra-cost-note" class="extra-cost-note hidden"></div>
@@ -421,7 +424,7 @@
   </footer>
 
   <script>document.write('<script src="../config.js?t=' + Date.now() + '"><\/script>');</script>
-  <script src="compete.js?v=20261214e"></script>
+  <script src="compete.js?v=20261214f"></script>
   <script>
     function toggleMobileNav() {
       document.getElementById("mobile-nav").classList.toggle("open");

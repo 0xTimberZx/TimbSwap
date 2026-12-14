@@ -224,28 +224,33 @@ async function fillMaxLqB() {
 function renderTokenList() {
   const list = document.getElementById("token-list");
   list.innerHTML = "";
-  allTokens().forEach(t => {
+  allTokens().forEach((t, i) => {
     const row = document.createElement("div");
     row.className = "token-row";
+    // The whole row is clickable, but the keyboard and screen-reader control
+    // is the .token-choose button inside it, a sibling of the row's own
+    // ＋ / ✕ buttons rather than their parent (no button inside a button).
+    // A click on it bubbles up to this handler.
     row.onclick = () => selectToken(t);
-    makeRowKeyboardSelectable(row, `${t.symbol}, ${t.name}`, () => selectToken(t));
     // Fixed-width control slots keep every row's balance column aligned:
     // an "add to wallet" icon (or an equal-width spacer for native ETH, which
     // can't be watched) and a remove ✕ (or spacer for non-imported tokens).
     const addHtml = t.isNative
       ? `<span class="token-ctl-slot"></span>`
-      : `<button class="token-ctl-slot token-add-wallet" title="Add ${t.symbol} to your wallet" onclick="event.stopPropagation(); addTokenToWalletByAddr('${t.address}')">＋</button>`;
+      : `<button class="token-ctl-slot token-add-wallet" title="Add ${t.symbol} to your wallet" aria-label="Add ${t.symbol} to your wallet" onclick="event.stopPropagation(); addTokenToWalletByAddr('${t.address}')">＋</button>`;
     const removeHtml = t.isCustom
-      ? `<button class="token-ctl-slot token-remove" title="Remove from list" onclick="event.stopPropagation(); removeCustomToken('${t.address}')">✕</button>`
+      ? `<button class="token-ctl-slot token-remove" title="Remove from list" aria-label="Remove ${t.symbol} from list" onclick="event.stopPropagation(); removeCustomToken('${t.address}')">✕</button>`
       : `<span class="token-ctl-slot"></span>`;
     row.innerHTML = `
-      <div class="token-logo">${t.logoChar}</div>
-      <div class="token-info">
-        <div class="token-symbol">${t.symbol}</div>
-        <div class="token-name">${t.name}</div>
-      </div>
+      <button type="button" class="token-choose" aria-describedby="token-bal-word token-bal-${i}">
+        <span class="token-logo" aria-hidden="true">${t.logoChar}</span>
+        <span class="token-info">
+          <span class="token-symbol">${t.symbol}</span>
+          <span class="token-name">${t.name}</span>
+        </span>
+      </button>
       ${addHtml}
-      <div class="token-bal-right" data-addr="${t.address}">—</div>
+      <div class="token-bal-right" id="token-bal-${i}" data-addr="${t.address}">—</div>
       ${removeHtml}
     `;
     list.appendChild(row);
@@ -350,14 +355,14 @@ function removeCustomToken(addr) {
   refreshPickerBalances();
 }
 
-// Token rows are divs (they hold their own add/remove buttons), so give them
-// what a button has: a tab stop, a role and name, and Enter/Space to choose.
+// The import row has no buttons of its own, so the row itself becomes the
+// control: a tab stop, a role and name, and Enter/Space to choose.
 function makeRowKeyboardSelectable(row, label, choose) {
   row.tabIndex = 0;
   row.setAttribute("role", "button");
   row.setAttribute("aria-label", label);
   row.onkeydown = (e) => {
-    if (e.target !== row) return; // the row's own ＋ / ✕ buttons handle their keys
+    if (e.target !== row) return;
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); choose(); }
   };
 }
@@ -1121,6 +1126,7 @@ async function handleSwap() {
     document.getElementById("amount-out").value = "";
     await refreshBalances();
     btn.textContent = "Swap confirmed ✓";
+    if (typeof announce === "function") announce("Swap confirmed.");
     btn.style.background = "#14f195";
     // Show view tx link
     const txLink = document.getElementById("swap-tx-link");
@@ -1577,6 +1583,7 @@ async function handleAddLiquidity() {
     document.getElementById("lq-amount-a").value = "";
     document.getElementById("lq-amount-b").value = "";
     btn.textContent = "Liquidity added ✓";
+    if (typeof announce === "function") announce("Liquidity added.");
     showLqTx(tx.hash);
     await refreshLiquidity();
     setTimeout(() => updateLqButtons(), 6000);
@@ -1640,6 +1647,7 @@ async function handleRemoveLiquidity() {
     DebugHub.logCheckpoint("Liquidity Remove Confirmed", "pass");
 
     btn.textContent = "Removed ✓";
+    if (typeof announce === "function") announce("Liquidity removed.");
     showLqTx(tx.hash);
     removePct = 0;
     document.querySelectorAll(".lq-pct-row .slip-btn").forEach(b => b.classList.remove("slip-active"));

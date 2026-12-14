@@ -310,6 +310,12 @@ body { padding-top: 60px; }
 #main { scroll-margin-top: 64px; } /* clear the fixed nav when jumped to */
 #main:focus { outline: none; }     /* a landmark, not a control */
 
+/* Text for screen readers only: still in the accessibility tree, not drawn. */
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
 /* ─── Hero ──────────────────────────────────────────────────────────────────── */
 .hero {
   display: flex;
