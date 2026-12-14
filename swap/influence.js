@@ -27,9 +27,9 @@ function PrizeIndicators() {
       if (!started) { setState({ started: false }); return; }
 
       const s = await prize.getRoundState();
-      // Live nudge weight; fall back to 3 (current on-chain value) if the read
-      // hiccups, so the label never shows "+undefined".
-      let nudge = 3;
+      // Live nudge weight (owner-set, 1..10). If the read hiccups, leave it
+      // null and the label drops the number rather than guess one.
+      let nudge = null;
       try { nudge = (await router.swapNudgeWeight()).toNumber(); } catch {}
       setState({
         started: true,
@@ -84,7 +84,7 @@ function PrizeIndicators() {
     React.createElement("div", { className: "pi-card" },
       React.createElement("div", { className: "pi-label" }, "SCROLL POSITION"),
       React.createElement("div", { className: "pi-value pi-mono" }, "#" + state.counter),
-      React.createElement("div", { className: "pi-sub" }, `Nudges +${state.nudge} per eligible swap`)
+      React.createElement("div", { className: "pi-sub" }, state.nudge != null ? `Nudges +${state.nudge} per eligible swap` : "Nudges per eligible swap")
     ),
 
     // Card 2 — Segment status
@@ -104,7 +104,7 @@ function PrizeIndicators() {
       React.createElement("div", { className: "pi-label" }, "PRIZE POT"),
       React.createElement("div", { className: "pi-value pi-mono pi-green" },
         fmt(state.pot) + " ETH"),
-      React.createElement("div", { className: "pi-sub" }, "Builds from eligible swaps")
+      React.createElement("div", { className: "pi-sub" }, "Fed by swap fees, vault yield and lapsed deposits")
     )
   );
 }
