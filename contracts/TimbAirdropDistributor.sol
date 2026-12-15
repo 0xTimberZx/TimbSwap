@@ -36,7 +36,10 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
  *         HOW MUCH. Reward is TIMB by design (illiquid pre-LP = a free Sybil
  *         brake); see the private dev-docs/MAINNET_AIRDROP_SPEC.md.
  *
- *         DESIGN STUB — UNAUDITED. Custodies a real TIMB float. Audit before use.
+ *         UNAUDITED. Custodies a real TIMB float. The mainnet copy listed in
+ *         MAINNET_ADDRESSES.md was built before the TS-047 and TS-054 fixes and
+ *         is paused; it is replaced by a redeploy from this source for the
+ *         TIMBS launch. Audit before that redeploy.
  */
 contract TimbAirdropDistributor is Ownable2Step, ReentrancyGuard {
     using SafeERC20 for IERC20;
