@@ -273,6 +273,16 @@ function renderTokenList() {
     const importedHtml = t.isCustom
       ? ` <span class="token-imported" title="You imported this token. TimbSwap has not reviewed it.">Imported</span>`
       : "";
+    // The contract address, shortened and linked to the explorer, so a row can
+    // be checked against the project's own site before it is chosen. It is a
+    // full-width line under the row (the name column is narrow on a phone),
+    // outside the choose button (no link inside a button).
+    const isContract = /^0x[0-9a-fA-F]{40}$/.test(t.address);
+    const addrHtml = isContract
+      ? `<a class="token-addr" href="${EXPLORER}/token/${t.address}" target="_blank" rel="noopener noreferrer" title="${t.address}" aria-label="${t.symbol} contract ${fmtAddr(t.address)} on Arbiscan, opens in a new tab" onclick="event.stopPropagation()">${fmtAddr(t.address)} <span aria-hidden="true">↗︎</span></a>`
+      : `<span class="token-addr">No contract</span>`;
+    if (isContract) row.dataset.addr = t.address.toLowerCase();
+    row.classList.add("token-row-has-addr");
     row.innerHTML = `
       <button type="button" class="token-choose" aria-describedby="token-bal-word token-bal-${i}">
         <span class="token-logo" aria-hidden="true">${t.logoChar}</span>
@@ -284,6 +294,7 @@ function renderTokenList() {
       ${addHtml}
       <div class="token-bal-right" id="token-bal-${i}" data-addr="${t.address}">—</div>
       ${removeHtml}
+      <div class="token-addr-line">${addrHtml}</div>
     `;
     list.appendChild(row);
   });
@@ -300,7 +311,12 @@ async function filterTokens() {
   const ql = q.toLowerCase();
   let visible = 0;
   document.querySelectorAll(".token-row:not(#token-import-row)").forEach(row => {
-    const show = row.textContent.toLowerCase().includes(ql);
+    // An address query also matches the start of the row's full address: the
+    // row shows only a shortened one, and a pasted address of a listed token
+    // used to hide every row.
+    const addr = row.dataset.addr || "";
+    const show = row.textContent.toLowerCase().includes(ql) ||
+      (ql.startsWith("0x") && addr.startsWith(ql));
     row.style.display = show ? "flex" : "none";
     if (show) visible++;
   });

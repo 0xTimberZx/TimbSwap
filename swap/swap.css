@@ -363,6 +363,14 @@
 }
 
 .token-info { flex: 1; }
+/* The contract address: a full-width second line of the row, indented to the
+   token's name (logo + gap), so it fits on one line even on a narrow phone. */
+.token-row-has-addr { flex-wrap: wrap; row-gap: 2px; }
+.token-addr-line { flex: 0 0 100%; padding-left: 48px; line-height: 1; }
+.token-addr { display: inline-block; padding: 2px 0;
+  font-family: var(--mono); font-size: 11px; line-height: 1.4; color: var(--text-3); text-decoration: none; }
+a.token-addr:hover { color: var(--green-text); text-decoration: underline; text-underline-offset: 2px; }
+a.token-addr:focus-visible { outline: 2px solid var(--green-text); outline-offset: 2px; border-radius: 3px; }
 .token-symbol { font-size: 15px; font-weight: 600; }
 .token-name   { font-size: 12px; color: var(--text-3); }
 /* Right-aligned, fixed-width balance column so every row's number lines up. */
