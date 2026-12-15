@@ -91,8 +91,10 @@ calls `distribute()` here to send real TIMB from a small pre-funded float. See
 > (`scripts/DeployBeta.s.sol`) deploys a fresh `GasFaucet` on Arbitrum One with
 > the rest of the beta contracts; its address is added here, and to
 > `config.mainnet.js` `ADDRESSES.GasFaucet`, when the deploy runs. Beta settings:
-> 0.00001 ETH to the wallet and 0.00001 ETH to the pot per claim, one claim per
-> 24 hours per wallet with an active ticket, a 1.5 ETH lifetime ETH cap, and the
+> 0.00001 ETH to the wallet and 0.00001 ETH to the pot per claim; one claim per
+> 24 hours per wallet with an active ticket, plus one extra claim per settled
+> round that the dispatcher can grant to a top trader (`grantReset`); a 1.5 ETH
+> cap on total ETH paid out, which the owner can change (`setEthCap`); and the
 > TIMBS leg off (cap 0, paused). It pays claims from its own ETH reserve, funded
 > by a plain transfer, and holds no role on the treasury. The dispatcher is a
 > fresh mainnet hot key; the deploy refuses the Sepolia keys exposed on 22
