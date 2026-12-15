@@ -87,9 +87,19 @@ calls `distribute()` here to send real TIMB from a small pre-funded float. See
 > capped-beta guardrails carry the lever table with the on-chain values
 > confirmed.
 
-> **Testnet contracts (not mainnet):** `GasFaucet` (the keep-alive gas faucet) is
-> deployed on **Arbitrum Sepolia**, not here — its address lives in `config.js`
-> `ADDRESSES.GasFaucet`, not in this mainnet ledger. Also UNAUDITED.
+> **GasFaucet (capped beta, not deployed yet).** The capped-beta deploy
+> (`scripts/DeployBeta.s.sol`) deploys a fresh `GasFaucet` on Arbitrum One with
+> the rest of the beta contracts; its address is added here, and to
+> `config.mainnet.js` `ADDRESSES.GasFaucet`, when the deploy runs. Beta settings:
+> 0.00001 ETH to the wallet and 0.00001 ETH to the pot per claim, one claim per
+> 24 hours per wallet with an active ticket, a 1.5 ETH lifetime ETH cap, and the
+> TIMBS leg off (cap 0, paused). It pays claims from its own ETH reserve, funded
+> by a plain transfer, and holds no role on the treasury. The dispatcher is a
+> fresh mainnet hot key; the deploy refuses the Sepolia keys exposed on 22
+> October. In the audit's light-review scope for the ETH beta.
+>
+> The **Arbitrum Sepolia** keep-alive faucet is a separate testnet contract; its
+> address lives in `config.js` `ADDRESSES.GasFaucet`, not in this ledger.
 
 ---
 
