@@ -37,7 +37,7 @@
   <!-- Cloudflare Turnstile (anti-bot). Renders explicitly from faucet.js using
        the site key in config.js, so it no-ops cleanly if not configured. -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-  <link rel="stylesheet" href="../style.css?v=20261214i" />
+  <link rel="stylesheet" href="../style.css?v=20261215a" />
   <link rel="stylesheet" href="faucet.css?v=20260913a" />
 </head>
 <body>
@@ -79,7 +79,7 @@
     <div class="nav-actions">
       <div class="testnet-badge" title="Live on Arbitrum Sepolia testnet">Testnet</div>
       <div id="network-badge" class="network-badge hidden">Arb Sepolia</div>
-      <button id="connect-btn" class="btn-connect" onclick="handleConnect()">Connect Wallet</button>
+      <button id="connect-btn" class="btn-connect" onclick="handleConnect()">Connect<span class="btn-connect-more"> Wallet</span></button>
       <div id="wallet-info" class="wallet-info hidden">
         <button class="wallet-menu-btn" onclick="toggleWalletMenu(event)" aria-haspopup="true">
           <span id="wallet-addr" class="wallet-addr"></span>

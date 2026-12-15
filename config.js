@@ -1122,11 +1122,25 @@ async function connectWallet() {
 // the page has no such button. The per-page success handler hides the button
 // after a connect; this only drives the pending/failed states.
 let _connectWatchdog = null;
+// The resting label keeps " Wallet" in its own span, which style.css hides on
+// very narrow phones so the button reads "Connect" on one line there. Any
+// other label (Connecting…, a failure reason) is plain text.
+function _setConnectLabel(b, text) {
+  if (text === "Connect Wallet") {
+    b.textContent = "Connect";
+    const more = document.createElement("span");
+    more.className = "btn-connect-more";
+    more.textContent = " Wallet";
+    b.appendChild(more);
+  } else {
+    b.textContent = text;
+  }
+}
 function _setConnectBtn(text, disabled, opts) {
   try {
     const b = document.getElementById("connect-btn");
     if (!b) return;
-    b.textContent = text;
+    _setConnectLabel(b, text);
     b.disabled = !!disabled;
     b.classList.toggle("is-connecting", !!disabled);
     // A fresh attempt clears a previous failure's amber state + tooltip.

@@ -35,7 +35,7 @@
       window.DebugHub = { startSession:()=>{}, endSession:()=>{}, logCheckpoint:()=>{}, logError:()=>{}, logPerf:()=>{}, logSecurity:()=>{} };
     }
   </script>
-  <link rel="stylesheet" href="../style.css?v=20261214i" />
+  <link rel="stylesheet" href="../style.css?v=20261215a" />
   <link rel="stylesheet" href="farm.css?v=20261214f" />
 </head>
 <body>
@@ -77,7 +77,7 @@
     <div class="nav-actions">
       <div class="testnet-badge" title="Live on Arbitrum Sepolia testnet">Testnet</div>
       <div id="network-badge" class="network-badge hidden">Arb Sepolia</div>
-      <button id="connect-btn" class="btn-connect" onclick="handleConnect()">Connect Wallet</button>
+      <button id="connect-btn" class="btn-connect" onclick="handleConnect()">Connect<span class="btn-connect-more"> Wallet</span></button>
       <div id="wallet-info" class="wallet-info hidden">
         <button class="wallet-menu-btn" onclick="toggleWalletMenu(event)" aria-haspopup="true">
           <span id="wallet-addr" class="wallet-addr"></span>

@@ -217,8 +217,15 @@ body { padding-top: 60px; }
   font-weight: 600;
   cursor: pointer;
   transition: opacity 0.15s;
+  white-space: nowrap;
 }
 .btn-connect:hover { opacity: 0.85; }
+/* On very narrow phones (320px wide) "Connect Wallet" does not fit beside the
+   logo and the menu button on one line, so the label drops " Wallet". */
+@media (max-width: 359px) {
+  .btn-connect-more { display: none; }
+  .nav { padding: 0 16px; }
+}
 /* Pending / failed connect states. The failure message replaces the label, so
    let the button grow and wrap rather than clipping the reason to nothing. */
 .btn-connect.is-connecting { opacity: 0.7; cursor: progress; }
@@ -227,9 +234,17 @@ body { padding-top: 60px; }
   white-space: normal;
   text-align: left;
   line-height: 1.35;
-  max-width: 260px;
+  max-width: 340px;
   font-size: 12px;
   font-weight: 500;
+}
+/* Once the links fold into the menu (phones, small tablets) there is no room
+   beside the logo for a sentence, and wrapped it grew taller than the bar, so
+   there the message drops just below the bar at full width. It is still the
+   same button: tapping it retries. */
+@media (max-width: 860px) {
+  .btn-connect.is-failed { position: fixed; top: 68px; left: 16px; right: 16px; max-width: none;
+    padding: 10px 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
 }
 
 .wallet-info {
