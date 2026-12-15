@@ -249,17 +249,51 @@ async function fillMaxLqB() {
 // ─── Init ─────────────────────────────────────────────────────────────────────
 
 // Tokens the connected wallet holds are listed first, in their usual order,
-// then the rest. The picker remembers the balances it last read for this
+// then recently chosen ones, then the rest (pickerOrder, below). The picker remembers the balances it last read for this
 // wallet, so a list opened again is already in that order; the first time,
 // rows move once, after every balance is in, and only if the list hasn't been
 // touched yet, so a row never jumps out from under a click.
 let _pickerBals = { owner: null, held: new Map() };   // lowercase address -> balance > 0
 let _pickerTouched = false;
 
+// The last few tokens chosen in the picker on this device, newest first, one
+// list per network (like the imports). Only addresses are kept; a token that
+// is no longer listed (an import since removed) is simply skipped.
+const RECENT_TOKENS_KEY = "timbswap_recent_tokens_" + CHAIN_ID;
+const RECENT_TOKENS_MAX = 5;
+const isTokenKey = k => typeof k === "string" && /^(0x[0-9a-f]{40}|native)$/.test(k);
+function loadRecentTokens() {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECENT_TOKENS_KEY));
+    return Array.isArray(v) ? v.filter(isTokenKey).slice(0, RECENT_TOKENS_MAX) : [];
+  } catch { return []; }
+}
+let recentTokens = loadRecentTokens();
+function setRecentTokens(list) {
+  recentTokens = list.slice(0, RECENT_TOKENS_MAX);
+  try { localStorage.setItem(RECENT_TOKENS_KEY, JSON.stringify(recentTokens)); } catch {}
+}
+function noteRecentToken(t) {
+  const k = (t && t.address || "").toLowerCase();
+  if (isTokenKey(k)) setRecentTokens([k, ...recentTokens.filter(x => x !== k)]);
+}
+
+// Picker order: tokens the wallet holds (in their usual order), then recently
+// chosen ones (newest first), then the rest. keyOf gives an item's lowercase
+// address, so the same order applies to tokens and to rows already drawn.
+function pickerOrder(items, keyOf) {
+  const heldOn = !!userAddress && _pickerBals.owner === userAddress;
+  const held = i => heldOn && _pickerBals.held.get(keyOf(i)) === true;
+  const rec = i => recentTokens.indexOf(keyOf(i));
+  const notHeld = items.filter(i => !held(i));
+  return [
+    ...items.filter(held),
+    ...notHeld.filter(i => rec(i) >= 0).sort((a, b) => rec(a) - rec(b)),
+    ...notHeld.filter(i => rec(i) < 0),
+  ];
+}
 function heldFirst(tokens) {
-  if (!userAddress || _pickerBals.owner !== userAddress) return tokens;
-  const held = t => _pickerBals.held.get(t.address.toLowerCase()) === true;
-  return [...tokens.filter(held), ...tokens.filter(t => !held(t))];
+  return pickerOrder(tokens, t => t.address.toLowerCase());
 }
 
 function watchPickerTouch() {
@@ -282,8 +316,7 @@ function reorderPickerRows() {
       document.getElementById("token-search").value.trim()) return;
   const list = document.getElementById("token-list");
   const rows = [...list.querySelectorAll(":scope > .token-row:not(#token-import-row)")];
-  const held = r => _pickerBals.held.get(r.dataset.key) === true;
-  const sorted = [...rows.filter(held), ...rows.filter(r => !held(r))];
+  const sorted = pickerOrder(rows, r => r.dataset.key);
   if (sorted.every((r, i) => r === rows[i])) return;
   const empty = document.getElementById("token-list-empty");
   sorted.forEach(r => list.insertBefore(r, empty));
@@ -502,6 +535,7 @@ function confirmTokenImport() {
 function removeCustomToken(addr) {
   customTokens = customTokens.filter(t => t.address.toLowerCase() !== addr.toLowerCase());
   saveCustomTokens();
+  setRecentTokens(recentTokens.filter(k => k !== addr.toLowerCase()));
   renderTokenList();
   refreshPickerBalances();
 }
@@ -684,6 +718,7 @@ function setTokenLabel(elOrId, t) {
 }
 
 async function selectToken(token) {
+  noteRecentToken(token);
   // You can't swap/LP a token against itself. If the picked token is already
   // on the OTHER side, flip the pair instead of filling both fields the same.
   const sameAddr = (a, b) => a && b &&
