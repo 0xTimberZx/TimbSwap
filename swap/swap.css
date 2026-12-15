@@ -620,6 +620,11 @@
 .tic-actions button { flex: 1; padding: 11px 16px; cursor: pointer; font-family: var(--sans); }
 .tic-actions .btn-primary:disabled { background: var(--bg3); color: var(--text-3); opacity: 1; cursor: not-allowed; }
 
+/* "Imported" label on tokens the user added by address. */
+.token-imported { display: inline-block; margin-left: 6px; padding: 1px 6px; vertical-align: 2px;
+  font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .04em; line-height: 1.4;
+  color: var(--amber-text); border: var(--bw) solid var(--amber-text); border-radius: 4px; }
+
 .token-import-row {
   border: 1px dashed var(--border);
   border-radius: var(--radius);

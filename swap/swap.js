@@ -241,11 +241,16 @@ function renderTokenList() {
     const removeHtml = t.isCustom
       ? `<button class="token-ctl-slot token-remove" title="Remove from list" aria-label="Remove ${t.symbol} from list" onclick="event.stopPropagation(); removeCustomToken('${t.address}')">✕</button>`
       : `<span class="token-ctl-slot"></span>`;
+    // Imported tokens carry a visible label so one pasted in by the user
+    // (possibly a copy named after a real token) never looks like a listed one.
+    const importedHtml = t.isCustom
+      ? ` <span class="token-imported" title="You imported this token. TimbSwap has not reviewed it.">Imported</span>`
+      : "";
     row.innerHTML = `
       <button type="button" class="token-choose" aria-describedby="token-bal-word token-bal-${i}">
         <span class="token-logo" aria-hidden="true">${t.logoChar}</span>
         <span class="token-info">
-          <span class="token-symbol">${t.symbol}</span>
+          <span class="token-symbol">${t.symbol}${importedHtml}</span>
           <span class="token-name">${t.name}</span>
         </span>
       </button>
