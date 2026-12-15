@@ -203,10 +203,30 @@ function isWrapPair() {
          (isNative(tokenOut) && tokenIn.address  === ADDRESSES.WETH);
 }
 
-async function tokenBalance(t) {
+// For a minute after one of our transactions is mined, read balances AT that
+// block rather than "latest". The public RPC sits behind a load balancer, and
+// a node a block or two behind would otherwise answer with the pre-swap
+// amount, both in the picker and on the "Balance:" lines. A node that hasn't
+// reached the block errors instead; we retry briefly, then fall back to
+// "latest" (by then it has almost always caught up).
+const FRESH_READ_WINDOW_MS = 60000;
+function freshBlockTag() {
+  const m = typeof _lastMined === "object" ? _lastMined : null;
+  return m && m.block && Date.now() - m.at < FRESH_READ_WINDOW_MS ? m.block : null;
+}
+function readBalanceAt(t, blockTag) {
   const read = readProviderForEligibility();
-  if (isNative(t)) return read.getBalance(userAddress);
-  return new ethers.Contract(t.address, ERC20_ABI, read).balanceOf(userAddress);
+  if (isNative(t)) return read.getBalance(userAddress, blockTag);
+  return new ethers.Contract(t.address, ERC20_ABI, read).balanceOf(userAddress, { blockTag });
+}
+async function tokenBalance(t) {
+  const pin = freshBlockTag();
+  if (pin === null) return readBalanceAt(t, "latest");
+  for (let i = 0; i < 3; i++) {
+    try { return await readBalanceAt(t, pin); }
+    catch { await new Promise(r => setTimeout(r, 1000)); }
+  }
+  return readBalanceAt(t, "latest");
 }
 
 // Tapping the "You pay" balance fills the input with the full balance and

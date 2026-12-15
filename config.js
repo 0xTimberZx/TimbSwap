@@ -1416,12 +1416,18 @@ function _confirmProvider() {
 // has actually mined. The public RPC is authoritative: this resolves the
 // moment the receipt lands, and throws on a reverted tx (status 0) or after a
 // ~3-minute ceiling. `tx` is an ethers TransactionResponse (needs `.hash`).
+// The newest block one of this page's transactions was mined in, and when it
+// was confirmed. Balance reads right after a transaction can use it so a
+// lagging public RPC node can't hand back the pre-transaction amount
+// (see freshBlockTag in swap.js).
+let _lastMined = { block: 0, at: 0 };
 async function confirmTx(tx, { tries = 90, intervalMs = 2000 } = {}) {
   const prov = _confirmProvider();
   for (let i = 0; i < tries; i++) {
     try {
       const r = await prov.getTransactionReceipt(tx.hash);
       if (r && r.blockNumber) {
+        if (r.blockNumber > _lastMined.block) _lastMined = { block: r.blockNumber, at: Date.now() };
         if (r.status === 0) throw Object.assign(new Error("transaction reverted"), { receipt: r });
         return r;
       }
