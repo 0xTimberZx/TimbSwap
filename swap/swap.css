@@ -598,6 +598,28 @@
 }
 .token-list-empty.hidden { display: none; }
 
+/* Import confirmation panel: replaces the search and list until the user
+   confirms or goes back. */
+.token-import-confirm { display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 20px; overflow-y: auto; }
+.token-import-confirm.hidden, .token-search.hidden, .token-list.hidden, .token-picker-warn.hidden { display: none; }
+.tic-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.tic-title:focus { outline: none; }
+.tic-title:focus-visible { outline: 2px solid var(--green-text); outline-offset: 2px; }
+.tic-token { display: flex; align-items: center; gap: 12px; }
+.tic-token .token-symbol, .tic-token .token-name { display: block; }
+.tic-facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 13px; }
+.tic-facts dt { color: var(--text-3); }
+.tic-facts dd { margin: 0; font-family: var(--mono); color: var(--text); min-width: 0; }
+.tic-addr { color: var(--text); word-break: break-all; text-decoration: underline; text-underline-offset: 3px; }
+.tic-addr:hover { color: var(--green-text); }
+.tic-warn { margin: 0; padding: 10px 12px; font-size: 13px; line-height: 1.5; color: var(--text);
+  background: var(--bg3); border-left: 3px solid var(--amber-text); border-radius: var(--radius); }
+.tic-ack { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.45; cursor: pointer; }
+.tic-ack input { width: 18px; height: 18px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--green); }
+.tic-actions { display: flex; gap: 10px; }
+.tic-actions button { flex: 1; padding: 11px 16px; cursor: pointer; font-family: var(--sans); }
+.tic-actions .btn-primary:disabled { background: var(--bg3); color: var(--text-3); opacity: 1; cursor: not-allowed; }
+
 .token-import-row {
   border: 1px dashed var(--border);
   border-radius: var(--radius);

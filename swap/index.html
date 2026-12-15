@@ -36,7 +36,7 @@
     }
   </script>
   <link rel="stylesheet" href="../style.css?v=20261214i" />
-  <link rel="stylesheet" href="swap.css?v=20261214h" />
+  <link rel="stylesheet" href="swap.css?v=20261215a" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -315,6 +315,30 @@
       <input id="token-search" class="token-search" aria-label="Search tokens" placeholder="Search name or paste address…" oninput="filterTokens()" />
       <div id="token-list" class="token-list"></div>
       <span id="token-bal-word" hidden>Balance</span>
+      <!-- Shown in place of the search and list when a pasted address is
+           chosen: nothing is imported until the user reads this and confirms. -->
+      <div id="token-import-confirm" class="token-import-confirm hidden">
+        <h2 class="tic-title" id="tic-title" tabindex="-1">Import a token that isn't on TimbSwap's list?</h2>
+        <div class="tic-token">
+          <span class="token-logo" id="tic-logo" aria-hidden="true">?</span>
+          <span class="token-info">
+            <span class="token-symbol" id="tic-symbol"></span>
+            <span class="token-name" id="tic-name"></span>
+          </span>
+        </div>
+        <dl class="tic-facts">
+          <dt>Address</dt>
+          <dd><a id="tic-addr" class="tic-addr" target="_blank" rel="noopener noreferrer"></a></dd>
+          <dt>Decimals</dt>
+          <dd id="tic-dec"></dd>
+        </dl>
+        <p class="tic-warn">Anyone can deploy a token with any name and symbol, including a copy of a real one. TimbSwap has not reviewed this token. Check the address on Arbiscan or on the project's own site before you trade it: if it is a fake, what you swap for it can be lost.</p>
+        <label class="tic-ack"><input type="checkbox" id="tic-ack" onchange="onImportAck()" /> I have checked this address and understand the risk</label>
+        <div class="tic-actions">
+          <button type="button" class="btn-secondary" onclick="cancelTokenImport()">Back</button>
+          <button type="button" class="btn-primary" id="tic-import" onclick="confirmTokenImport()" disabled>Import</button>
+        </div>
+      </div>
       <p class="token-picker-warn">⚠ Anyone can deploy a token using any name or symbol. Details shown are read live from the contract — always verify the address before you trust or trade it.</p>
     </div>
   </div>
@@ -338,7 +362,7 @@
   </footer>
 
   <script>document.write('<script src="../config.js?t=' + Date.now() + '"><\/script>');</script> 
-  <script src="swap.js?v=20261214g"></script>
+  <script src="swap.js?v=20261215a"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
   <script src="influence.js?v=20261214a"></script>

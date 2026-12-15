@@ -319,8 +319,8 @@ async function offerImport(addr) {
       symbol: cleanSym, name: cleanName, address: addr, decimals: Number(dec),
       logoChar: (cleanSym[0] || "?").toUpperCase(), isCustom: true
     };
-    row.onclick = () => importCustomToken(t);
-    makeRowKeyboardSelectable(row, `Import ${cleanSym}, ${cleanName}`, () => importCustomToken(t));
+    row.onclick = () => showImportConfirm(t);
+    makeRowKeyboardSelectable(row, `Import ${cleanSym}, ${cleanName}`, () => showImportConfirm(t));
     row.querySelector(".token-symbol").textContent = cleanSym;
     row.querySelector(".token-name").textContent   = cleanName + " · tap to import";
   } catch {
@@ -348,6 +348,61 @@ function importCustomToken(t) {
   selectToken(t); // selects for the active side and closes the picker
 }
 
+// ─── Import confirmation ──────────────────────────────────────────────────────
+// Choosing a pasted address no longer imports it on the spot. The picker swaps
+// its search and list for a panel showing the full address (linked to the
+// explorer) and a warning; Import stays disabled until the user ticks that
+// they have checked the address. Back returns to the list with the search kept.
+
+let _pendingImport = null;
+
+function setPickerMode(confirming) {
+  const modal = document.getElementById("token-picker-modal");
+  if (!modal) return;
+  modal.querySelector("#token-search").classList.toggle("hidden", confirming);
+  modal.querySelector("#token-list").classList.toggle("hidden", confirming);
+  modal.querySelector(".token-picker-warn").classList.toggle("hidden", confirming);
+  modal.querySelector("#token-import-confirm").classList.toggle("hidden", !confirming);
+  modal.querySelector("#token-picker-title").textContent = confirming ? "Import token" : "Select Token";
+}
+
+function showImportConfirm(t) {
+  _pendingImport = t;
+  document.getElementById("tic-logo").textContent   = t.logoChar;
+  document.getElementById("tic-symbol").textContent = t.symbol;
+  document.getElementById("tic-name").textContent   = t.name;
+  document.getElementById("tic-dec").textContent    = String(t.decimals);
+  const a = document.getElementById("tic-addr");
+  a.textContent = t.address;
+  a.href = `${EXPLORER}/token/${t.address}`;
+  a.setAttribute("aria-label", `${t.address}, open on the block explorer`);
+  document.getElementById("tic-ack").checked = false;
+  document.getElementById("tic-import").disabled = true;
+  setPickerMode(true);
+  document.getElementById("tic-title").focus();
+}
+
+function onImportAck() {
+  document.getElementById("tic-import").disabled = !document.getElementById("tic-ack").checked;
+}
+
+function cancelTokenImport() {
+  _pendingImport = null;
+  setPickerMode(false);
+  document.getElementById("token-search").focus();
+}
+
+function confirmTokenImport() {
+  const t = _pendingImport;
+  if (!t || !document.getElementById("tic-ack").checked) return;
+  _pendingImport = null;
+  setPickerMode(false);
+  // Already listed (imported in another tab meanwhile): just select it.
+  const known = allTokens().find(x => x.address.toLowerCase() === t.address.toLowerCase());
+  if (known) selectToken(known);
+  else importCustomToken(t);
+}
+
 function removeCustomToken(addr) {
   customTokens = customTokens.filter(t => t.address.toLowerCase() !== addr.toLowerCase());
   saveCustomTokens();
@@ -371,6 +426,8 @@ function makeRowKeyboardSelectable(row, label, choose) {
 // handled by the shared dialog helper in config.js.
 function openTokenPicker(target) {
   pickerTarget = target;
+  _pendingImport = null;
+  setPickerMode(false);
   document.getElementById("token-picker-modal").classList.remove("hidden");
   document.getElementById("token-search").value = "";
   renderTokenList();
