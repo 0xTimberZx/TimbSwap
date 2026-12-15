@@ -664,6 +664,14 @@ button.token-ctl-slot::before { content: ""; position: absolute; top: 50%; left:
 .tic-actions button { flex: 1; padding: 11px 16px; cursor: pointer; font-family: var(--sans); }
 .tic-actions .btn-primary:disabled { background: var(--bg3); color: var(--text-3); opacity: 1; cursor: not-allowed; }
 
+/* Phones: a long token name stays on one line, cut with an ellipsis, so
+   one row doesn't grow to three lines. The symbol still shows in full; the
+   full name stays in the button's accessible name and in the import panel. */
+@media (max-width: 480px) {
+  .token-row .token-info .token-name {
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal;
+  }
+}
 /* Wider screens: the picker is 400px wide, so a row has room for the symbol
    and name on one line. The address then sits under them, beside the logo,
    instead of on a third line under the whole row. The row becomes a grid:
