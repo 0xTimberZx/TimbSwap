@@ -5,7 +5,7 @@ Canonical record of deployed mainnet contracts. Two-phase deploy: **Phase 1
 game + incentive layer, attached to the Phase-1 DEX. See
 `dev-docs/MAINNET_DEPLOY_RUNBOOK.md` for the full procedure.
 
-> **Status (14 December 2026).** Entries marked live below are the September
+> **Status (15 December 2026).** Entries marked live below are the September
 > deployments. The capped-beta deploy (`scripts/DeployBeta.s.sol`) has not run
 > yet. It deploys every contract a player's funds pass through fresh from the
 > audited commit: escrow, treasury, factory, eligible registry, yield vault,
