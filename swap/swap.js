@@ -296,6 +296,10 @@ function renderTokenList() {
     const row = document.createElement("div");
     row.className = "token-row";
     row.dataset.key = t.address.toLowerCase();
+    // What search matches: the symbol and name (plus the full address, below),
+    // not the row's whole text, which also holds the balance, the short
+    // address, "No contract" and the Imported tag.
+    row.dataset.search = `${t.symbol} ${t.name}`.toLowerCase();
     // The whole row is clickable, but the keyboard and screen-reader control
     // is the .token-choose button inside it, a sibling of the row's own
     // ＋ / ✕ buttons rather than their parent (no button inside a button).
@@ -353,12 +357,13 @@ async function filterTokens() {
   const ql = q.toLowerCase();
   let visible = 0;
   document.querySelectorAll(".token-row:not(#token-import-row)").forEach(row => {
-    // An address query also matches the start of the row's full address: the
-    // row shows only a shortened one, and a pasted address of a listed token
-    // used to hide every row.
+    // Symbol or name anywhere. The row shows only a shortened address
+    // (0x82aF…Bab1), so an address query matches the start of the full one,
+    // and 4+ hex characters match its end, as shown.
     const addr = row.dataset.addr || "";
-    const show = row.textContent.toLowerCase().includes(ql) ||
-      (ql.startsWith("0x") && addr.startsWith(ql));
+    const show = (row.dataset.search || "").includes(ql) ||
+      (ql.startsWith("0x") && addr.startsWith(ql)) ||
+      (/^[0-9a-f]{4,}$/.test(ql) && addr.endsWith(ql));
     row.style.display = show ? "" : "none";
     if (show) visible++;
   });
