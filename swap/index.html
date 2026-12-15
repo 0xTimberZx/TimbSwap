@@ -36,7 +36,7 @@
     }
   </script>
   <link rel="stylesheet" href="../style.css?v=20261214i" />
-  <link rel="stylesheet" href="swap.css?v=20261215b" />
+  <link rel="stylesheet" href="swap.css?v=20261215c" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -332,11 +332,15 @@
           <dt>Decimals</dt>
           <dd id="tic-dec"></dd>
         </dl>
-        <p class="tic-warn">Anyone can deploy a token with any name and symbol, including a copy of a real one. TimbSwap has not reviewed this token. Check the address on Arbiscan or on the project's own site before you trade it: if it is a fake, what you swap for it can be lost.</p>
-        <label class="tic-ack"><input type="checkbox" id="tic-ack" onchange="onImportAck()" /> I have checked this address and understand the risk</label>
-        <div class="tic-actions">
-          <button type="button" class="btn-secondary" onclick="cancelTokenImport()">Back</button>
-          <button type="button" class="btn-primary" id="tic-import" onclick="confirmTokenImport()" disabled>Import</button>
+        <!-- Pinned to the bottom of the panel, so on a short screen the
+             warning and the choice stay in view while the details scroll. -->
+        <div class="tic-footer">
+          <p class="tic-warn">Anyone can deploy a token with any name, including a copy of a real one, and TimbSwap has not reviewed this one. Check the address on Arbiscan or the project's own site first: if it is a fake, what you swap for it can be lost.</p>
+          <label class="tic-ack"><input type="checkbox" id="tic-ack" onchange="onImportAck()" /> I have checked this address and understand the risk</label>
+          <div class="tic-actions">
+            <button type="button" class="btn-secondary" onclick="cancelTokenImport()">Back</button>
+            <button type="button" class="btn-primary" id="tic-import" onclick="confirmTokenImport()" disabled>Import</button>
+          </div>
         </div>
       </div>
       <p class="token-picker-warn">⚠ Anyone can deploy a token using any name or symbol. Details shown are read live from the contract — always verify the address before you trust or trade it.</p>

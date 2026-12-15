@@ -504,6 +504,9 @@
 
 @media (max-width: 600px) {
   .footer { flex-direction: column; gap: 10px; padding: 20px; text-align: center; }
+  /* A phone upright: use the height, so the import panel's details are not
+     squeezed behind its pinned warning. */
+  .modal-card { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
 }
 
 /* ─── Swap Tx Link ───────────────────────────────────────────────────────── */
@@ -600,7 +603,7 @@
 
 /* Import confirmation panel: replaces the search and list until the user
    confirms or goes back. */
-.token-import-confirm { display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 20px; overflow-y: auto; }
+.token-import-confirm { display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 0; overflow-y: auto; min-height: 0; }
 .token-import-confirm.hidden, .token-search.hidden, .token-list.hidden, .token-picker-warn.hidden { display: none; }
 .tic-title { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.4; }
 .tic-title:focus { outline: none; }
@@ -616,9 +619,42 @@
   background: var(--bg3); border-left: 3px solid var(--amber-text); border-radius: var(--radius); }
 .tic-ack { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.45; cursor: pointer; }
 .tic-ack input { width: 18px; height: 18px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--green); }
+.tic-footer { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 12px;
+  margin-top: auto; padding: 12px 0 18px; background: var(--bg2); border-top: var(--bw) solid var(--border); }
 .tic-actions { display: flex; gap: 10px; }
 .tic-actions button { flex: 1; padding: 11px 16px; cursor: pointer; font-family: var(--sans); }
 .tic-actions .btn-primary:disabled { background: var(--bg3); color: var(--text-3); opacity: 1; cursor: not-allowed; }
+
+/* Short screens (a phone on its side, a small phone upright): the picker
+   takes nearly the whole height instead of 80% of it, and its chrome is
+   tighter, so the list shows more than one row and the import panel more
+   than the token's name. */
+@media (max-height: 600px) {
+  .modal-overlay { padding: 10px; }
+  .modal-card { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); }
+  .modal-header { padding: 10px 16px 8px; }
+  .token-search { margin: 8px 16px 6px; padding: 8px 12px; }
+  .token-list { padding: 0 6px 6px; }
+  .token-row { padding: 8px 10px; }
+  .token-picker-warn { padding: 6px 12px 4px; font-size: 10.5px; line-height: 1.35; }
+  .token-import-confirm { padding: 10px 16px 0; gap: 10px; }
+  .tic-warn { padding: 8px 10px; font-size: 12px; line-height: 1.4; }
+  .tic-footer { gap: 8px; padding: 8px 0 10px; }
+  .tic-actions button { padding: 8px 14px; }
+  .tic-title { font-size: 13px; }
+}
+/* A phone on its side is too short to stack the details over the pinned
+   warning without covering the address, so put them side by side: what to
+   check on the left, the warning and the choice on the right. */
+@media (max-height: 600px) and (orientation: landscape) {
+  #token-picker-modal .modal-card { max-width: 640px; }
+  .token-import-confirm { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-rows: auto auto 1fr; column-gap: 16px; align-content: start; }
+  .tic-title, .tic-token, .tic-facts { grid-column: 1; }
+  .tic-facts { align-content: start; }
+  .tic-footer { grid-column: 2; grid-row: 1 / span 3; position: static; margin: 0;
+    padding: 0 0 10px 16px; border-top: 0; border-left: var(--bw) solid var(--border); }
+}
 
 /* "Imported" label on tokens the user added by address. */
 .token-imported { display: inline-block; margin-left: 6px; padding: 1px 6px; vertical-align: 2px;
