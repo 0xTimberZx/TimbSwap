@@ -248,12 +248,54 @@ async function fillMaxLqB() {
 
 // ─── Init ─────────────────────────────────────────────────────────────────────
 
+// Tokens the connected wallet holds are listed first, in their usual order,
+// then the rest. The picker remembers the balances it last read for this
+// wallet, so a list opened again is already in that order; the first time,
+// rows move once, after every balance is in, and only if the list hasn't been
+// touched yet, so a row never jumps out from under a click.
+let _pickerBals = { owner: null, held: new Map() };   // lowercase address -> balance > 0
+let _pickerTouched = false;
+
+function heldFirst(tokens) {
+  if (!userAddress || _pickerBals.owner !== userAddress) return tokens;
+  const held = t => _pickerBals.held.get(t.address.toLowerCase()) === true;
+  return [...tokens.filter(held), ...tokens.filter(t => !held(t))];
+}
+
+function watchPickerTouch() {
+  const list = document.getElementById("token-list");
+  if (list.dataset.touchWatch) return;
+  list.dataset.touchWatch = "1";
+  const touched = () => { _pickerTouched = true; };
+  for (const ev of ["pointermove", "pointerdown", "wheel", "focusin"]) {
+    list.addEventListener(ev, touched, { passive: true });
+  }
+}
+
+// After a balance read: put the held tokens' rows first, unless the user has
+// started using the list or it is closed. Moves the existing rows, so nothing
+// already shown (the balances) is lost.
+function reorderPickerRows() {
+  const modal = document.getElementById("token-picker-modal");
+  // A search in progress (possibly showing the import row) is left alone too.
+  if (_pickerTouched || modal.classList.contains("hidden") ||
+      document.getElementById("token-search").value.trim()) return;
+  const list = document.getElementById("token-list");
+  const rows = [...list.querySelectorAll(":scope > .token-row:not(#token-import-row)")];
+  const held = r => _pickerBals.held.get(r.dataset.key) === true;
+  const sorted = [...rows.filter(held), ...rows.filter(r => !held(r))];
+  if (sorted.every((r, i) => r === rows[i])) return;
+  const empty = document.getElementById("token-list-empty");
+  sorted.forEach(r => list.insertBefore(r, empty));
+}
+
 function renderTokenList() {
   const list = document.getElementById("token-list");
   list.innerHTML = "";
-  allTokens().forEach((t, i) => {
+  heldFirst(allTokens()).forEach((t, i) => {
     const row = document.createElement("div");
     row.className = "token-row";
+    row.dataset.key = t.address.toLowerCase();
     // The whole row is clickable, but the keyboard and screen-reader control
     // is the .token-choose button inside it, a sibling of the row's own
     // ＋ / ✕ buttons rather than their parent (no button inside a button).
@@ -478,6 +520,8 @@ function openTokenPicker(target) {
   setPickerMode(false);
   document.getElementById("token-picker-modal").classList.remove("hidden");
   document.getElementById("token-search").value = "";
+  _pickerTouched = false;
+  watchPickerTouch();
   renderTokenList();
   refreshPickerBalances();
 }
@@ -497,17 +541,21 @@ function closeTokenPickerDirect() {
 const PICKER_BAL_CONCURRENCY = 6;
 async function refreshPickerBalances() {
   if (!userAddress) return;
+  const owner = userAddress;
+  if (_pickerBals.owner !== owner) _pickerBals = { owner, held: new Map() };
   const queue = allTokens();
   const worker = async () => {
     for (let t = queue.shift(); t; t = queue.shift()) {
       try {
         const bal = await tokenBalance(t);
+        if (_pickerBals.owner === owner) _pickerBals.held.set(t.address.toLowerCase(), !bal.isZero());
         const el = document.querySelector(`.token-bal-right[data-addr="${t.address}"]`);
         if (el) el.textContent = fmt(bal, t.decimals, 4);
       } catch {}
     }
   };
   await Promise.all(Array.from({ length: PICKER_BAL_CONCURRENCY }, worker));
+  if (userAddress === owner) reorderPickerRows();
 }
 
 // Receive-side "Add to wallet" chip: visible only when the output token is a
