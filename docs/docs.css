@@ -129,7 +129,12 @@
 }
 
 /* ─── Address table ──────────────────────────────────────────────────────── */
+/* position: relative keeps screen-reader-only link text (.sr-only, which is
+   absolutely positioned) inside the scroll box. Without it a cell's hidden
+   text was placed against the page, past the right edge of a narrow phone,
+   and the whole page scrolled sideways. */
 .table-wrap {
+  position: relative;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border: var(--bw) solid var(--border);
