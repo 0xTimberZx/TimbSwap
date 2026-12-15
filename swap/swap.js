@@ -362,6 +362,12 @@ function renderTokenList() {
       ? `<a class="token-addr" href="${EXPLORER}/token/${t.address}" target="_blank" rel="noopener noreferrer" title="${t.address}" aria-label="${t.symbol} contract ${fmtAddr(t.address)} on Arbiscan, opens in a new tab" onclick="event.stopPropagation()">${fmtAddr(t.address)} <span aria-hidden="true">↗︎</span></a>`
       : `<span class="token-addr">No contract</span>`;
     if (isContract) row.dataset.addr = t.address.toLowerCase();
+    // With a wallet connected the balance is on its way: a quiet loading bar
+    // until it arrives, so "—" only ever means there is no balance to show
+    // (no wallet, or a read that failed).
+    const balHtml = userAddress
+      ? `<span class="token-bal-loading" aria-hidden="true"></span><span class="sr-only">loading</span>`
+      : "—";
     row.classList.add("token-row-has-addr");
     row.innerHTML = `
       <button type="button" class="token-choose" aria-describedby="token-bal-word token-bal-${i}">
@@ -372,7 +378,7 @@ function renderTokenList() {
         </span>
       </button>
       ${addHtml}
-      <div class="token-bal-right" id="token-bal-${i}" data-addr="${t.address}">—</div>
+      <div class="token-bal-right" id="token-bal-${i}" data-addr="${t.address}">${balHtml}</div>
       ${removeHtml}
       <div class="token-addr-line">${addrHtml}</div>
     `;
@@ -667,6 +673,12 @@ function showPickerBalance(el, bal, decimals) {
 // import list doesn't flood the RPC), not one token after another: the list
 // fills in about one round trip. Each number appears as soon as it arrives.
 const PICKER_BAL_CONCURRENCY = 6;
+// A read that hasn't answered by then shows as unavailable, not loading forever.
+const PICKER_BAL_TIMEOUT_MS = 12000;
+function showPickerBalanceUnavailable(el) {
+  el.title = "Balance unavailable";
+  el.innerHTML = `<span aria-hidden="true">—</span><span class="sr-only">unavailable</span>`;
+}
 async function refreshPickerBalances() {
   if (!userAddress) return;
   const owner = userAddress;
@@ -674,12 +686,16 @@ async function refreshPickerBalances() {
   const queue = allTokens();
   const worker = async () => {
     for (let t = queue.shift(); t; t = queue.shift()) {
+      const cell = () => document.querySelector(`.token-bal-right[data-addr="${t.address}"]`);
       try {
-        const bal = await tokenBalance(t);
+        const bal = await _withTimeout(tokenBalance(t), PICKER_BAL_TIMEOUT_MS, "picker balance");
         if (_pickerBals.owner === owner) _pickerBals.held.set(t.address.toLowerCase(), !bal.isZero());
-        const el = document.querySelector(`.token-bal-right[data-addr="${t.address}"]`);
+        const el = cell();
         if (el) showPickerBalance(el, bal, t.decimals);
-      } catch {}
+      } catch {
+        const el = cell();
+        if (el && userAddress === owner) showPickerBalanceUnavailable(el);
+      }
     }
   };
   await Promise.all(Array.from({ length: PICKER_BAL_CONCURRENCY }, worker));

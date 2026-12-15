@@ -383,6 +383,13 @@ a.token-addr:focus-visible { outline: 2px solid var(--green-text); outline-offse
 /* Right-aligned, fixed-width balance column so every row's number lines up. */
 .token-bal-right { font-family: var(--mono); font-size: 13px; color: var(--text-2);
   min-width: 84px; text-align: right; flex-shrink: 0; }
+/* While a balance loads: a small bar with a slow sheen (still under reduced
+   motion), sized to fit the narrowest balance column. */
+.token-bal-loading { display: inline-block; width: 40px; height: 10px; border-radius: 5px;
+  vertical-align: middle; background: linear-gradient(90deg, var(--bg3) 25%, var(--border) 50%, var(--bg3) 75%);
+  background-size: 200% 100%; animation: token-bal-sheen 1.4s linear infinite; }
+@keyframes token-bal-sheen { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .token-bal-loading { animation: none; background: var(--border); } }
 /* Equal-width control slot (add-to-wallet icon / remove ✕ / empty spacer) so
    the balance column starts at the same x on every row. */
 .token-ctl-slot { width: 26px; flex-shrink: 0; display: inline-flex;
