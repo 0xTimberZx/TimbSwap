@@ -294,7 +294,11 @@
 }
 
 .modal-title { font-size: 16px; font-weight: 600; }
-.modal-close { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 16px; padding: 4px; }
+/* 44px tap target around the small ✕; the negative margins keep the header
+   as tall as before and the glyph where it was. */
+.modal-close { background: none; border: none; color: var(--text-3); cursor: pointer; font-size: 16px;
+  padding: 0; width: 44px; height: 44px; margin: -8.5px -12px -8.5px 0;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .modal-close:hover { color: var(--text); }
 
 .token-search {
@@ -383,6 +387,12 @@ a.token-addr:focus-visible { outline: 2px solid var(--green-text); outline-offse
    the balance column starts at the same x on every row. */
 .token-ctl-slot { width: 26px; flex-shrink: 0; display: inline-flex;
   align-items: center; justify-content: center; }
+/* The row's ＋ and ✕ stay small to look at, but an invisible layer makes
+   each one 44px tall and as wide as its slot plus half the gap either side,
+   so a thumb finds it without reaching into the balance or the name. */
+button.token-ctl-slot { position: relative; }
+button.token-ctl-slot::before { content: ""; position: absolute; top: 50%; left: 50%;
+  width: calc(100% + var(--ctl-gap, 12px)); height: 44px; transform: translate(-50%, -50%); }
 /* On a phone the text column was left ~45px, too narrow for the "Imported"
    tag: tighter gaps and a smaller minimum balance column give it room. The
    address line's indent follows the logo and the tighter gap. */
@@ -391,11 +401,13 @@ a.token-addr:focus-visible { outline: 2px solid var(--green-text); outline-offse
   .token-choose { gap: 10px; }
   .token-bal-right { min-width: 56px; }
   .token-addr-line { padding-left: 46px; }
+  button.token-ctl-slot { --ctl-gap: 8px; }
 }
 @media (max-width: 360px) {
   .token-row { gap: 6px; }
   .token-choose { gap: 8px; }
   .token-ctl-slot { width: 24px; }
+  button.token-ctl-slot { --ctl-gap: 6px; }
   .token-bal-right { min-width: 44px; }
   .token-addr-line { padding-left: 44px; }
 }
