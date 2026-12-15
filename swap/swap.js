@@ -581,6 +581,14 @@ function wirePickerKeys() {
   _pickerKeysWired = true;
   const search = document.getElementById("token-search");
   const list = document.getElementById("token-list");
+  // On phones the picker opens with focus on the dialog, not the search box
+  // (config.js). A Bluetooth keyboard user can still just start typing: the
+  // first key moves focus to search and lands there.
+  const card = search.closest(".modal-card");
+  card.addEventListener("keydown", (e) => {
+    if (e.target !== card || e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+    search.focus();
+  });
   search.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" && e.key !== "ArrowDown") return;
     const targets = pickerKeyTargets();

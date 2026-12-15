@@ -147,7 +147,8 @@ const NET_LABEL  = NET_IS_MAINNET ? "Arb One" : "Arb Sepolia";
           || (act && act !== document.body && !root.contains(act) ? act : null);
         stack.push(entry);
         if (!root.contains(act)) {
-          let t = b.initial ? root.querySelector(b.initial) : null;
+          const sel = typeof b.initial === "function" ? b.initial() : b.initial;
+          let t = sel ? root.querySelector(sel) : null;
           if (!visible(t)) t = focusables(root)[0];
           if (t) t.focus();
         }
@@ -214,7 +215,12 @@ const NET_LABEL  = NET_IS_MAINNET ? "Arb One" : "Arb Sepolia";
     const tp = $("#token-picker-modal");
     if (tp) {
       document.querySelectorAll('[onclick*="openTokenPicker"]').forEach((o) => o.setAttribute("aria-haspopup", "dialog"));
-      bind({ root: tp, modal: true, initial: "#token-search",
+      // Touch-only devices (phones) start on the dialog itself, not the search
+      // box: focusing an input there pops up the on-screen keyboard, which
+      // hides half the list before the user has chosen to search. Anything
+      // with a mouse or trackpad starts in the search box, ready to type.
+      bind({ root: tp, modal: true,
+        initial: () => (window.matchMedia && !matchMedia("(any-pointer: fine)").matches ? ".modal-card" : "#token-search"),
         isOpen: () => !hidden(tp), close: () => window.closeTokenPickerDirect && window.closeTokenPickerDirect() });
     }
     const ht = $("#howto-overlay");

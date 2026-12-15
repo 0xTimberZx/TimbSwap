@@ -273,6 +273,9 @@
   padding: 20px;
 }
 
+/* The token picker focuses its card on touch-only devices (see config.js);
+   that programmatic focus needs no ring. */
+#token-picker-modal .modal-card:focus { outline: none; }
 .modal-card {
   background: var(--bg2);
   border: var(--bw) solid var(--border);
