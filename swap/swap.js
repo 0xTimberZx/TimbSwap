@@ -263,11 +263,11 @@ function renderTokenList() {
     // an "add to wallet" icon (or an equal-width spacer for native ETH, which
     // can't be watched) and a remove ✕ (or spacer for non-imported tokens).
     const addHtml = t.isNative
-      ? `<span class="token-ctl-slot"></span>`
-      : `<button class="token-ctl-slot token-add-wallet" title="Add ${t.symbol} to your wallet" aria-label="Add ${t.symbol} to your wallet" onclick="event.stopPropagation(); addTokenToWalletByAddr('${t.address}')">＋</button>`;
+      ? `<span class="token-ctl-slot token-ctl-add"></span>`
+      : `<button class="token-ctl-slot token-ctl-add token-add-wallet" title="Add ${t.symbol} to your wallet" aria-label="Add ${t.symbol} to your wallet" onclick="event.stopPropagation(); addTokenToWalletByAddr('${t.address}')">＋</button>`;
     const removeHtml = t.isCustom
-      ? `<button class="token-ctl-slot token-remove" title="Remove from list" aria-label="Remove ${t.symbol} from list" onclick="event.stopPropagation(); removeCustomToken('${t.address}')">✕</button>`
-      : `<span class="token-ctl-slot"></span>`;
+      ? `<button class="token-ctl-slot token-ctl-remove token-remove" title="Remove from list" aria-label="Remove ${t.symbol} from list" onclick="event.stopPropagation(); removeCustomToken('${t.address}')">✕</button>`
+      : `<span class="token-ctl-slot token-ctl-remove"></span>`;
     // Imported tokens carry a visible label so one pasted in by the user
     // (possibly a copy named after a real token) never looks like a listed one.
     const importedHtml = t.isCustom
@@ -288,7 +288,7 @@ function renderTokenList() {
         <span class="token-logo" aria-hidden="true">${t.logoChar}</span>
         <span class="token-info">
           <span class="token-symbol">${t.symbol}${importedHtml}</span>
-          <span class="token-name">${t.name}</span>
+          <span class="token-name" title="${t.name}">${t.name}</span>
         </span>
       </button>
       ${addHtml}
@@ -317,7 +317,7 @@ async function filterTokens() {
     const addr = row.dataset.addr || "";
     const show = row.textContent.toLowerCase().includes(ql) ||
       (ql.startsWith("0x") && addr.startsWith(ql));
-    row.style.display = show ? "flex" : "none";
+    row.style.display = show ? "" : "none";
     if (show) visible++;
   });
 
