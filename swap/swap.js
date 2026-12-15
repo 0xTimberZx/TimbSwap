@@ -410,33 +410,71 @@ function renderTokenList() {
   empty.className = "token-list-empty hidden";
   empty.textContent = "No matches — paste a token address (0x…) to import it.";
   list.appendChild(empty);
+  applyPickerFilter();
 }
 
-async function filterTokens() {
+// "Only tokens I hold": a per-browser preference, offered only with a wallet
+// connected. It hides tokens whose balance is known to be zero; rows still
+// loading, or whose read failed, stay visible so nothing vanishes unseen.
+const HELD_ONLY_KEY = "timbswap_picker_held_only";
+let heldOnly = (() => { try { return localStorage.getItem(HELD_ONLY_KEY) === "1"; } catch { return false; } })();
+function setHeldOnly(on) {
+  heldOnly = !!on;
+  try { localStorage.setItem(HELD_ONLY_KEY, heldOnly ? "1" : "0"); } catch {}
+  applyPickerFilter();
+}
+function heldFilterOn() {
+  return heldOnly && !!userAddress && _pickerBals.owner === userAddress;
+}
+function syncHeldToggle() {
+  const wrap = document.getElementById("token-held-toggle");
+  if (!wrap) return;
+  wrap.classList.toggle("hidden", !userAddress);
+  document.getElementById("token-held-cb").checked = heldOnly;
+}
+
+// A full address that isn't listed: filterTokens looks it up and offers an
+// import row in place of the empty message.
+function isUnknownAddressQuery(q) {
+  return /^0x[0-9a-fA-F]{40}$/.test(q) && !allTokens().some(t => t.address.toLowerCase() === q.toLowerCase());
+}
+
+// Shows the rows that match the search (and, with "Only tokens I hold" on,
+// aren't known to be zero), and the empty message when none do.
+function applyPickerFilter() {
   const q  = document.getElementById("token-search").value.trim();
   const ql = q.toLowerCase();
-  let visible = 0;
+  const hideZero = heldFilterOn();
+  let visible = 0, zeroHidden = 0;
   document.querySelectorAll(".token-row:not(#token-import-row)").forEach(row => {
     // Symbol or name anywhere. The row shows only a shortened address
     // (0x82aF…Bab1), so an address query matches the start of the full one,
     // and 4+ hex characters match its end, as shown.
     const addr = row.dataset.addr || "";
-    const show = (row.dataset.search || "").includes(ql) ||
+    const match = (row.dataset.search || "").includes(ql) ||
       (ql.startsWith("0x") && addr.startsWith(ql)) ||
       (/^[0-9a-f]{4,}$/.test(ql) && addr.endsWith(ql));
+    const zero = match && hideZero && _pickerBals.held.get(row.dataset.key) === false;
+    const show = match && !zero;
     row.style.display = show ? "" : "none";
     if (show) visible++;
+    if (zero) zeroHidden++;
   });
+  const empty = document.getElementById("token-list-empty");
+  if (!empty || isUnknownAddressQuery(q)) return;
+  empty.textContent = zeroHidden
+    ? (q ? "You don't hold a token that matches." : "You don't hold any of these tokens.")
+    : "No matches — paste a token address (0x…) to import it.";
+  empty.classList.toggle("hidden", visible > 0);
+}
 
+async function filterTokens() {
+  const q = document.getElementById("token-search").value.trim();
   removeImportRow();
-  const empty  = document.getElementById("token-list-empty");
-  const isAddr = /^0x[0-9a-fA-F]{40}$/.test(q);
-  const known  = allTokens().some(t => t.address.toLowerCase() === ql);
-  if (isAddr && !known) {
-    if (empty) empty.classList.add("hidden");
+  applyPickerFilter();
+  if (isUnknownAddressQuery(q)) {
+    document.getElementById("token-list-empty")?.classList.add("hidden");
     await offerImport(q);
-  } else if (empty) {
-    empty.classList.toggle("hidden", visible > 0);
   }
 }
 
@@ -517,6 +555,7 @@ function setPickerMode(confirming) {
   modal.querySelector("#token-search").classList.toggle("hidden", confirming);
   modal.querySelector("#token-list").classList.toggle("hidden", confirming);
   modal.querySelector(".token-picker-warn").classList.toggle("hidden", confirming);
+  modal.querySelector("#token-held-toggle").classList.toggle("hidden", confirming || !userAddress);
   modal.querySelector("#token-import-confirm").classList.toggle("hidden", !confirming);
   modal.querySelector("#token-picker-title").textContent = confirming ? "Import token" : "Select Token";
 }
@@ -644,6 +683,7 @@ function openTokenPicker(target) {
   _pickerTouched = false;
   watchPickerTouch();
   wirePickerKeys();
+  syncHeldToggle();
   renderTokenList();
   refreshPickerBalances();
 }
@@ -720,6 +760,7 @@ async function refreshPickerBalances() {
         if (_pickerBals.owner === owner) _pickerBals.held.set(t.address.toLowerCase(), !bal.isZero());
         const el = cell();
         if (el) showPickerBalance(el, bal, t.decimals);
+        if (heldFilterOn()) applyPickerFilter();
       } catch {
         const el = cell();
         if (el && userAddress === owner) showPickerBalanceUnavailable(el);

@@ -36,7 +36,7 @@
     }
   </script>
   <link rel="stylesheet" href="../style.css?v=20261215a" />
-  <link rel="stylesheet" href="swap.css?v=20261215k" />
+  <link rel="stylesheet" href="swap.css?v=20261215l" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -314,6 +314,7 @@
       </div>
       <input id="token-search" class="token-search" aria-label="Search tokens" aria-describedby="token-search-hint" placeholder="Search or paste address" oninput="filterTokens()" />
       <span id="token-search-hint" hidden>Enter chooses the token when only one matches. Down arrow moves into the list.</span>
+      <label id="token-held-toggle" class="token-held-toggle hidden"><input type="checkbox" id="token-held-cb" onchange="setHeldOnly(this.checked)" /> Only tokens I hold</label>
       <div id="token-list" class="token-list"></div>
       <span id="token-bal-word" hidden>Balance</span>
       <!-- Shown in place of the search and list when a pasted address is
@@ -367,7 +368,7 @@
   </footer>
 
   <script>document.write('<script src="../config.js?t=' + Date.now() + '"><\/script>');</script> 
-  <script src="swap.js?v=20261215o"></script>
+  <script src="swap.js?v=20261215p"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
   <script src="influence.js?v=20261214a"></script>
