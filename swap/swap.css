@@ -362,7 +362,10 @@
   flex-shrink: 0;
 }
 
-.token-info { flex: 1; }
+/* min-width 0 lets the text column shrink instead of running under the row's
+   controls; a long symbol or name breaks onto the next line, kept whole. */
+.token-info { flex: 1; min-width: 0; }
+.token-info .token-symbol, .token-info .token-name { overflow-wrap: anywhere; }
 /* The contract address: a full-width second line of the row, indented to the
    token's name (logo + gap), so it fits on one line even on a narrow phone. */
 .token-row-has-addr { flex-wrap: wrap; row-gap: 2px; }
@@ -380,6 +383,22 @@ a.token-addr:focus-visible { outline: 2px solid var(--green-text); outline-offse
    the balance column starts at the same x on every row. */
 .token-ctl-slot { width: 26px; flex-shrink: 0; display: inline-flex;
   align-items: center; justify-content: center; }
+/* On a phone the text column was left ~45px, too narrow for the "Imported"
+   tag: tighter gaps and a smaller minimum balance column give it room. The
+   address line's indent follows the logo and the tighter gap. */
+@media (max-width: 400px) {
+  .token-row { gap: 8px; }
+  .token-choose { gap: 10px; }
+  .token-bal-right { min-width: 56px; }
+  .token-addr-line { padding-left: 46px; }
+}
+@media (max-width: 360px) {
+  .token-row { gap: 6px; }
+  .token-choose { gap: 8px; }
+  .token-ctl-slot { width: 24px; }
+  .token-bal-right { min-width: 44px; }
+  .token-addr-line { padding-left: 44px; }
+}
 
 /* ─── Nav active ─────────────────────────────────────────────────────────── */
 .nav-active { color: var(--green-text) !important; }
@@ -665,7 +684,7 @@ a.token-addr:focus-visible { outline: 2px solid var(--green-text); outline-offse
 }
 
 /* "Imported" label on tokens the user added by address. */
-.token-imported { display: inline-block; margin-left: 6px; padding: 1px 6px; vertical-align: 2px;
+.token-imported { display: inline-block; margin-left: 6px; padding: 1px 6px; vertical-align: 2px; white-space: nowrap; overflow-wrap: normal;
   font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .04em; line-height: 1.4;
   color: var(--amber-text); border: var(--bw) solid var(--amber-text); border-radius: 4px; }
 /* On the swap and liquidity token buttons the button's own gap spaces it. */
