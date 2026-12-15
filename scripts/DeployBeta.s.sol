@@ -88,7 +88,7 @@ interface IAirdropPause {
  *                             yield goes to the pot. Fund the vault after the deploy.)
  *   FAUCET_DRIP_ETH=1e13    FAUCET_POT_ETH=1e13    FAUCET_COOLDOWN=86400
  *   FAUCET_ETH_CAP=1.5e18   (the faucet is self-funded: send its ETH budget to the faucet)
- *   REFUND_WINDOW_ROUNDS=6  (4..24; 6 for the ETH beta, staged to 12 for the TIMBS launch, fix list 70)
+ *   REFUND_WINDOW_ROUNDS=12 (4..24; 12 for the ETH beta and the TIMBS launch, decided 2026-12-15; fix list 70)
  *   Required, kept out of the repo:
  *   PUBLIC_NUDGE_FLOOR       public free-nudge pool floor per segment (FREE_NUDGE_POOL_SPEC)
  *
@@ -171,7 +171,7 @@ contract DeployBeta is Script {
         c.vrfExtra  = vm.envBytes("VRF_EXTRA_ARGS");
         c.vrfConfs  = uint16(vm.envOr("VRF_CONFIRMATIONS", uint256(3)));
         c.vrfCbGas  = uint32(vm.envOr("VRF_CALLBACK_GAS", uint256(200_000)));
-        c.refundWindow = vm.envOr("REFUND_WINDOW_ROUNDS", uint256(6));
+        c.refundWindow = vm.envOr("REFUND_WINDOW_ROUNDS", uint256(12));
         // Beta: no cut. Everything collected goes to the pot for now (decided
         // 2026-11-13; was 0.5%). The contract default is 2%, at most 10%.
         c.cutBps    = vm.envOr("PROTOCOL_CUT_BPS", uint256(0));

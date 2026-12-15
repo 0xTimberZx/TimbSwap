@@ -250,7 +250,7 @@
       <h1>Play your first round <br /><span class="accent">in minutes.</span></h1>
       <!-- Beta only: the real-ETH notice belongs above step 1. The testnet badge already says free. -->
       <p data-net="mainnet">TimbSwap is in a <strong>capped beta</strong> on Arbitrum One — real ETH,
-        small stakes. A ticket is a 0.001 ETH deposit that stays yours while it plays, and for six rounds (about a day and a half) after its last round.</p>
+        small stakes. A ticket is a 0.001 ETH deposit that stays yours while it plays, and for 12 rounds (about 3 days) after its last round.</p>
     </section>
 
     <div class="start-progress" id="start-progress" aria-live="polite">
@@ -385,7 +385,7 @@
             Set a 6-character string, then trade. Swaps nudge the meter; if the round locks on
             your six, you split the pot. <strong>Your deposit is escrowed, not spent</strong>: the pot
             comes from swap fees, a treasury-funded yield and lapsed deposits. Claim your
-            deposit back within six rounds of your last one.
+            deposit back within <span data-net="sepolia">six</span><span data-net="mainnet">12</span> rounds of your last one.
           </p>
             </div>
           </details>
@@ -408,8 +408,9 @@
           <p>
             Head to Compete, connect, and set a 6-character ticket (A–Z, 0–9, no
             repeats) for 0.001 ETH. The deposit is escrowed, not spent: it stays
-            yours while the ticket plays, and you claim it back within six rounds
-            (about a day and a half) of its last round, or it lapses. Up to six extra rounds are
+            yours while the ticket plays, and you claim it back within <span data-net="sepolia">six rounds
+            (about a day and a half)</span><span data-net="mainnet">12 rounds
+            (about 3 days)</span> of its last round, or it lapses. Up to six extra rounds are
             free during the beta.
           </p>
             </div>

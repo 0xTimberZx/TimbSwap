@@ -212,7 +212,7 @@ contract DeployBetaRehearsalTest is Test {
         assertFalse(reg.timbsEntryEnabled());
         assertEq(reg.maxExtraRounds(), 6);
         assertEq(reg.lapsePotBps(), 10_000);
-        assertEq(reg.refundWindowRounds(), 6, "refund window: beta default (fix list 70)");
+        assertEq(reg.refundWindowRounds(), 12, "refund window: beta default, 12 rounds (fix list 70)");
         assertEq(reg.pendingRefundWindowRounds(), 0);
         assertEq(prize.protocolCutBps(), 0, "no round cut: everything to the pot (PROTOCOL_CUT_BPS default)");
         assertEq(reg.TIMBS_ENTRY_FLOOR(), 100e18, "TIMBS entry floor 100");
