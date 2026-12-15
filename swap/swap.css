@@ -660,6 +660,16 @@
 .token-imported { display: inline-block; margin-left: 6px; padding: 1px 6px; vertical-align: 2px;
   font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .04em; line-height: 1.4;
   color: var(--amber-text); border: var(--bw) solid var(--amber-text); border-radius: 4px; }
+/* On the swap and liquidity token buttons the button's own gap spaces it. */
+.token-picker-btn .token-imported { margin-left: 0; vertical-align: 0; }
+/* On a phone, beside the symbol it made the button so wide the amount box
+   could barely take a number, so there it sits under the symbol. */
+@media (max-width: 480px) {
+  .token-picker-btn.has-imported { display: grid; grid-template-columns: auto auto; column-gap: 6px; row-gap: 2px;
+    justify-items: start; align-items: center; padding: 5px 12px 6px; border-radius: 16px; }
+  .token-picker-btn.has-imported .token-imported { grid-row: 2; grid-column: 1; font-size: 9px; padding: 0 5px; }
+  .token-picker-btn.has-imported .picker-caret { grid-row: 1 / span 2; grid-column: 2; }
+}
 
 .token-import-row {
   border: 1px dashed var(--border);

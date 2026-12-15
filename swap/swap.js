@@ -145,7 +145,8 @@ function loadCustomTokens() {
   // Imports saved before the XSS fix may hold unsanitised on-chain text.
   return (Array.isArray(raw) ? raw : []).filter(t => t && /^0x[0-9a-fA-F]{40}$/.test(t.address)).map(t => {
     const symbol = safeTokenText(t.symbol);
-    return { ...t, symbol, name: safeTokenText(t.name, 40), logoChar: (symbol[0] || "?").toUpperCase(), decimals: Number(t.decimals) || 18 };
+    // Everything in this list was imported by address, whatever an older save holds.
+    return { ...t, symbol, name: safeTokenText(t.name, 40), logoChar: (symbol[0] || "?").toUpperCase(), decimals: Number(t.decimals) || 18, isCustom: true };
   });
 }
 function saveCustomTokens() {
@@ -475,23 +476,34 @@ function addOutTokenToWallet() {
   if (tokenOut && !isNative(tokenOut)) addTokenToWallet(tokenOut);
 }
 
+// A token button's label: the symbol, plus the "Imported" mark (as in the
+// picker list) when the user added the token by address. Takes the symbol
+// span or its id; the mark is the span beside it in the same button.
+function setTokenLabel(elOrId, t) {
+  const el = typeof elOrId === "string" ? document.getElementById(elOrId) : elOrId;
+  if (!el) return;
+  el.textContent = t ? t.symbol : "--";
+  const btn = el.parentElement;
+  const mark = btn && btn.querySelector(".token-imported");
+  if (!mark) return;
+  const imported = !!(t && t.isCustom);
+  mark.classList.toggle("hidden", !imported);
+  btn.classList.toggle("has-imported", imported); // swap.css stacks it on phones
+}
+
 async function selectToken(token) {
   // You can't swap/LP a token against itself. If the picked token is already
   // on the OTHER side, flip the pair instead of filling both fields the same.
   const sameAddr = (a, b) => a && b &&
     (a.address || "").toLowerCase() === (b.address || "").toLowerCase();
-  const setSym = (id, t) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = t ? t.symbol : "--";
-  };
   if (pickerTarget === "in") {
-    if (sameAddr(token, tokenOut)) { tokenOut = tokenIn; setSym("token-out-symbol", tokenOut); }
+    if (sameAddr(token, tokenOut)) { tokenOut = tokenIn; setTokenLabel("token-out-symbol", tokenOut); }
     tokenIn = token;
-    setSym("token-in-symbol", tokenIn);
+    setTokenLabel("token-in-symbol", tokenIn);
   } else {
-    if (sameAddr(token, tokenIn)) { tokenIn = tokenOut; setSym("token-in-symbol", tokenIn); }
+    if (sameAddr(token, tokenIn)) { tokenIn = tokenOut; setTokenLabel("token-in-symbol", tokenIn); }
     tokenOut = token;
-    setSym("token-out-symbol", tokenOut);
+    setTokenLabel("token-out-symbol", tokenOut);
   }
   closeTokenPickerDirect();
   updateAddOutWalletChip();
@@ -507,8 +519,8 @@ async function selectToken(token) {
 
 function flipTokens() {
   [tokenIn, tokenOut] = [tokenOut, tokenIn];
-  document.getElementById("token-in-symbol").textContent  = tokenIn  ? tokenIn.symbol  : "--";
-  document.getElementById("token-out-symbol").textContent = tokenOut ? tokenOut.symbol : "--";
+  setTokenLabel("token-in-symbol",  tokenIn);
+  setTokenLabel("token-out-symbol", tokenOut);
   updateAddOutWalletChip();
   const inputIn  = document.getElementById("amount-in");
   const inputOut = document.getElementById("amount-out");
@@ -1303,8 +1315,8 @@ function setMode(m) {
     // changed the pair while we were away, so re-sync the swap labels to the
     // shared truth (otherwise the buttons show a stale pair while the quote,
     // fee, and balances run on the real one) and re-quote.
-    document.getElementById("token-in-symbol").textContent  = tokenIn  ? tokenIn.symbol  : "--";
-    document.getElementById("token-out-symbol").textContent = tokenOut ? tokenOut.symbol : "--";
+    setTokenLabel("token-in-symbol",  tokenIn);
+    setTokenLabel("token-out-symbol", tokenOut);
     updateAddOutWalletChip();
     checkEligibility();
     refreshBalances();
@@ -1315,8 +1327,8 @@ function setMode(m) {
 function syncLiquidityLabels() {
   const a = document.getElementById("lq-symbol-a");
   const b = document.getElementById("lq-symbol-b");
-  if (a) a.textContent = tokenIn  ? tokenIn.symbol  : "--";
-  if (b) b.textContent = tokenOut ? tokenOut.symbol : "--";
+  if (a) setTokenLabel(a, tokenIn);
+  if (b) setTokenLabel(b, tokenOut);
 }
 
 async function refreshLiquidity() {
@@ -1772,8 +1784,8 @@ function handleDisconnect() {
   // No default pair — both selectors open unselected ("--") so the user
   // consciously picks. tokenIn/tokenOut stay null; every downstream path
   // (quote, eligibility, buttons, liquidity labels) already handles null.
-  document.getElementById("token-in-symbol").textContent  = "--";
-  document.getElementById("token-out-symbol").textContent = "--";
+  setTokenLabel("token-in-symbol",  null);
+  setTokenLabel("token-out-symbol", null);
   updateAddOutWalletChip();
   checkEligibility();
   recalcQuote();

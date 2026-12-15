@@ -36,7 +36,7 @@
     }
   </script>
   <link rel="stylesheet" href="../style.css?v=20261215a" />
-  <link rel="stylesheet" href="swap.css?v=20261215c" />
+  <link rel="stylesheet" href="swap.css?v=20261215d" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -152,7 +152,7 @@
             <input id="amount-in" class="amount-input" type="number" placeholder="0.0" aria-label="Amount you pay" oninput="onAmountInChange()" />
             <button class="token-picker-btn" id="token-in-btn" onclick="openTokenPicker('in')">
               <span class="sr-only">Token you pay: </span>
-              <span id="token-in-symbol">--</span>
+              <span id="token-in-symbol">--</span><span class="token-imported hidden" title="You imported this token. TimbSwap has not reviewed it.">Imported</span>
               <span class="picker-caret" aria-hidden="true">▾</span>
             </button>
           </div>
@@ -171,7 +171,7 @@
             <input id="amount-out" class="amount-input" type="number" placeholder="0.0" aria-label="Amount you receive" oninput="onAmountOutChange()" />
             <button class="token-picker-btn" id="token-out-btn" onclick="openTokenPicker('out')">
               <span class="sr-only">Token you receive: </span>
-              <span id="token-out-symbol">--</span>
+              <span id="token-out-symbol">--</span><span class="token-imported hidden" title="You imported this token. TimbSwap has not reviewed it.">Imported</span>
               <span class="picker-caret" aria-hidden="true">▾</span>
             </button>
           </div>
@@ -234,7 +234,7 @@
             <div class="token-box-row">
               <input id="lq-amount-a" class="amount-input" type="number" placeholder="0.0" aria-label="First token amount" oninput="onLqAmountA()" />
               <button class="token-picker-btn" onclick="openTokenPicker('in')">
-                <span class="sr-only">First token: </span><span id="lq-symbol-a">--</span><span class="picker-caret" aria-hidden="true">▾</span>
+                <span class="sr-only">First token: </span><span id="lq-symbol-a">--</span><span class="token-imported hidden" title="You imported this token. TimbSwap has not reviewed it.">Imported</span><span class="picker-caret" aria-hidden="true">▾</span>
               </button>
             </div>
             </div>
@@ -249,7 +249,7 @@
             <div class="token-box-row">
               <input id="lq-amount-b" class="amount-input" type="number" placeholder="0.0" aria-label="Second token amount" oninput="onLqAmountB()" />
               <button class="token-picker-btn" onclick="openTokenPicker('out')">
-                <span class="sr-only">Second token: </span><span id="lq-symbol-b">--</span><span class="picker-caret" aria-hidden="true">▾</span>
+                <span class="sr-only">Second token: </span><span id="lq-symbol-b">--</span><span class="token-imported hidden" title="You imported this token. TimbSwap has not reviewed it.">Imported</span><span class="picker-caret" aria-hidden="true">▾</span>
               </button>
             </div>
             </div>
@@ -366,7 +366,7 @@
   </footer>
 
   <script>document.write('<script src="../config.js?t=' + Date.now() + '"><\/script>');</script> 
-  <script src="swap.js?v=20261215b"></script>
+  <script src="swap.js?v=20261215c"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
   <script src="influence.js?v=20261214a"></script>
