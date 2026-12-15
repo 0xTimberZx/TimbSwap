@@ -312,7 +312,8 @@
         <span class="modal-title" id="token-picker-title">Select Token</span>
         <button class="modal-close" onclick="closeTokenPickerDirect()" aria-label="Close">✕</button>
       </div>
-      <input id="token-search" class="token-search" aria-label="Search tokens" placeholder="Search or paste address" oninput="filterTokens()" />
+      <input id="token-search" class="token-search" aria-label="Search tokens" aria-describedby="token-search-hint" placeholder="Search or paste address" oninput="filterTokens()" />
+      <span id="token-search-hint" hidden>Enter chooses the token when only one matches. Down arrow moves into the list.</span>
       <div id="token-list" class="token-list"></div>
       <span id="token-bal-word" hidden>Balance</span>
       <!-- Shown in place of the search and list when a pasted address is
@@ -366,7 +367,7 @@
   </footer>
 
   <script>document.write('<script src="../config.js?t=' + Date.now() + '"><\/script>');</script> 
-  <script src="swap.js?v=20261215j"></script>
+  <script src="swap.js?v=20261215k"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
   <script src="influence.js?v=20261214a"></script>

@@ -296,6 +296,7 @@ function renderTokenList() {
     const row = document.createElement("div");
     row.className = "token-row";
     row.dataset.key = t.address.toLowerCase();
+    row.dataset.symbol = t.symbol.toLowerCase();
     // What search matches: the symbol and name (plus the full address, below),
     // not the row's whole text, which also holds the balance, the short
     // address, "No contract" and the Imported tag.
@@ -517,6 +518,53 @@ function makeRowKeyboardSelectable(row, label, choose) {
   };
 }
 
+// Keyboard: Enter in the search box chooses a token only when the choice is
+// unambiguous: one row left, or one row whose symbol is exactly what was typed
+// (two listed "USDC"s, say a real one and an imported copy, never auto-pick).
+// Otherwise Enter, like Arrow Down, moves focus to the first row; Arrow Up and
+// Down then step through the rows, and Up from the first returns to the search.
+function pickerKeyTargets() {
+  const list = document.getElementById("token-list");
+  const out = [];
+  for (const row of list.querySelectorAll(":scope > .token-row")) {
+    if (row.style.display === "none") continue;
+    if (row.id === "token-import-row") { if (row.tabIndex === 0) out.push(row); continue; }
+    const btn = row.querySelector(".token-choose");
+    if (btn) out.push(btn);
+  }
+  return out;
+}
+
+let _pickerKeysWired = false;
+function wirePickerKeys() {
+  if (_pickerKeysWired) return;
+  _pickerKeysWired = true;
+  const search = document.getElementById("token-search");
+  const list = document.getElementById("token-list");
+  search.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== "ArrowDown") return;
+    const targets = pickerKeyTargets();
+    if (!targets.length) return;
+    e.preventDefault();
+    if (e.key === "Enter") {
+      const ql = search.value.trim().toLowerCase();
+      const exact = targets.filter(el => el.closest(".token-row").dataset.symbol === ql);
+      const only = targets.length === 1 ? targets[0] : (ql && exact.length === 1 ? exact[0] : null);
+      if (only) { only.click(); return; }
+    }
+    targets[0].focus();
+  });
+  list.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const targets = pickerKeyTargets();
+    const i = targets.indexOf(e.target);
+    if (i < 0) return;
+    e.preventDefault();
+    if (e.key === "ArrowUp" && i === 0) search.focus();
+    else targets[Math.min(targets.length - 1, Math.max(0, i + (e.key === "ArrowDown" ? 1 : -1)))].focus();
+  });
+}
+
 // Focus (into the search box, held inside, back to the opener) and Escape are
 // handled by the shared dialog helper in config.js.
 function openTokenPicker(target) {
@@ -527,6 +575,7 @@ function openTokenPicker(target) {
   document.getElementById("token-search").value = "";
   _pickerTouched = false;
   watchPickerTouch();
+  wirePickerKeys();
   renderTokenList();
   refreshPickerBalances();
 }
