@@ -540,6 +540,46 @@ function closeTokenPickerDirect() {
   modal.classList.add("hidden");
 }
 
+// A balance for the picker's narrow right-hand column, at most 9 characters,
+// so a wallet holding a billion of a token doesn't squeeze the name column
+// (it used to print every digit: "1000000000.0000"). Under 10,000 it shows 4
+// decimals; above, it shortens to K / M / B / T; past 1,000T, an exponent.
+// Every form is cut, not rounded, so it never shows more than the wallet holds.
+// Dust under 0.0001 reads "<0.0001", not a zero. Returns the short text and
+// the exact amount (shown on hover and read by screen readers).
+function pickerBalanceText(bal, decimals) {
+  const exact = ethers.utils.formatUnits(bal, decimals).replace(/\.0$/, "");
+  if (bal.isZero()) return { short: "0.0000", exact: "0" };
+  // All on the exact decimal digits, never a float (which can round
+  // 999,999.99… up to 1.00M): whole tokens, then the first 4 decimals, cut.
+  const [whole, frac = ""] = exact.split(".");
+  const plain = `${whole}.${(frac + "0000").slice(0, 4)}`;
+  if (whole.length <= 4) return { short: plain === "0.0000" ? "<0.0001" : plain, exact };
+  const n = whole.length;                       // 5+ digits here (>= 10,000)
+  if (n > 15) return { short: `${whole[0]}.${whole.slice(1, 3)}e${n - 1}`, exact };
+  const [k, suffix] = n > 12 ? [12, "T"] : n > 9 ? [9, "B"] : n > 6 ? [6, "M"] : [3, "K"];
+  const lead = whole.slice(0, n - k);           // digits before the point
+  return { short: `${lead}.${whole.slice(n - k, n - k + 2)}${suffix}`, exact };
+}
+
+function showPickerBalance(el, bal, decimals) {
+  const { short, exact } = pickerBalanceText(bal, decimals);
+  el.title = exact;
+  el.innerHTML = "";
+  const vis = document.createElement("span");
+  vis.setAttribute("aria-hidden", "true");
+  vis.textContent = short;
+  el.appendChild(vis);
+  if (short !== exact) {
+    const sr = document.createElement("span");
+    sr.className = "sr-only";
+    sr.textContent = exact;
+    el.appendChild(sr);
+  } else {
+    vis.removeAttribute("aria-hidden");
+  }
+}
+
 // Balances load side by side (up to PICKER_BAL_CONCURRENCY at once, so a long
 // import list doesn't flood the RPC), not one token after another: the list
 // fills in about one round trip. Each number appears as soon as it arrives.
@@ -555,7 +595,7 @@ async function refreshPickerBalances() {
         const bal = await tokenBalance(t);
         if (_pickerBals.owner === owner) _pickerBals.held.set(t.address.toLowerCase(), !bal.isZero());
         const el = document.querySelector(`.token-bal-right[data-addr="${t.address}"]`);
-        if (el) el.textContent = fmt(bal, t.decimals, 4);
+        if (el) showPickerBalance(el, bal, t.decimals);
       } catch {}
     }
   };
