@@ -649,7 +649,12 @@ const DEFAULT_TOKENS = [
     decimals: 18,
     logoChar: "L"
   }
-].filter(t => TIMBS_LIVE || t.symbol !== "TIMBS");
+]
+  // A token whose address is unset on this network (the zero address) is not
+  // listed: on mainnet USDC, USDT and LINK are zero until they are added, and
+  // listing them would quote and send against the zero address.
+  .filter(t => /^0x[0-9a-fA-F]{40}$/.test(t.address) && !/^0x0{40}$/.test(t.address))
+  .filter(t => TIMBS_LIVE || t.symbol !== "TIMBS");
 
 // ─── Ethers Setup ─────────────────────────────────────────────────────────────
 
