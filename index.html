@@ -36,7 +36,7 @@
     }
   </script>
   <link rel="stylesheet" href="style.css?v=20261214i" />
-  <link rel="stylesheet" href="waitlist.css?v=20261214f" />
+  <link rel="stylesheet" href="waitlist.css?v=20261215a" />
   <!-- Cloudflare Turnstile (anti-bot) for the waitlist form. Explicit render from
        waitlist.js, and only when window.TURNSTILE_SITE_KEY is set in config.js. -->
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -413,6 +413,7 @@
         </details>
         <div class="wl-turnstile" id="wl-turnstile"></div>
         <div class="wl-msg" id="wl-msg" role="alert" hidden></div>
+        <p class="wl-privacy">We store what you enter, where you came from and a hashed IP address (never the address itself) to limit repeat sign-ups, and use your email to tell you about the launch. <a href="/docs/#privacy">Privacy &amp; data</a></p>
       </form>
 
       <div class="wl-success" id="wl-success" hidden>

@@ -143,6 +143,10 @@
   .wl-btn { flex: 1 1 100%; }
 }
 
+.wl-privacy { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-3, var(--text-2)); }
+.wl-privacy a { color: var(--text-2); border-bottom: 1px solid var(--border); }
+.wl-privacy a:hover { color: var(--green-text); border-color: var(--green); }
+
 /* Turnstile human check (renders only when a site key is configured). */
 .wl-turnstile { display: flex; justify-content: center; margin: 12px 0 0; }
 .wl-turnstile:empty { display: none; }
