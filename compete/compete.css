@@ -1000,7 +1000,9 @@
 .nc-btn-primary:hover { background: #3ff5ab; border-color: #3ff5ab; color: #06281a; }
 @media (max-width: 700px) {
   .newcomer-banner { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .nc-actions { flex-direction: row; width: 100%; }
+  /* Side by side when both fit; on a narrow phone the second wraps to its
+     own line (the labels themselves never break). */
+  .nc-actions { flex-direction: row; flex-wrap: wrap; width: 100%; }
   .nc-btn { flex: 1; }
 }
 
