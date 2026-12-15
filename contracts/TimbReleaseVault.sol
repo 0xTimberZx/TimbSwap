@@ -28,7 +28,9 @@ interface IRoundOracle {
  *         Genesis split (deploy script): mint 50M to the treasury directly and
  *         50M to this vault; pass that 50M as `lockedTotal`.
  *
- *         DESIGN STUB — UNAUDITED. Custodies 50M TIMBS. Audit before mainnet.
+ *         DESIGN STUB — UNAUDITED, NOT DEPLOYED. Needs a `cumulativeRounds()`
+ *         round oracle, which GameRegistry does not implement yet, and tests.
+ *         Custodies 50M TIMBS. Audit before mainnet.
  */
 contract TimbReleaseVault {
     using SafeERC20 for IERC20;
