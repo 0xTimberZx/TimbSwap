@@ -491,15 +491,23 @@ function closeTokenPickerDirect() {
   modal.classList.add("hidden");
 }
 
+// Balances load side by side (up to PICKER_BAL_CONCURRENCY at once, so a long
+// import list doesn't flood the RPC), not one token after another: the list
+// fills in about one round trip. Each number appears as soon as it arrives.
+const PICKER_BAL_CONCURRENCY = 6;
 async function refreshPickerBalances() {
   if (!userAddress) return;
-  for (const t of allTokens()) {
-    try {
-      const bal = await tokenBalance(t);
-      const el = document.querySelector(`.token-bal-right[data-addr="${t.address}"]`);
-      if (el) el.textContent = fmt(bal, t.decimals, 4);
-    } catch {}
-  }
+  const queue = allTokens();
+  const worker = async () => {
+    for (let t = queue.shift(); t; t = queue.shift()) {
+      try {
+        const bal = await tokenBalance(t);
+        const el = document.querySelector(`.token-bal-right[data-addr="${t.address}"]`);
+        if (el) el.textContent = fmt(bal, t.decimals, 4);
+      } catch {}
+    }
+  };
+  await Promise.all(Array.from({ length: PICKER_BAL_CONCURRENCY }, worker));
 }
 
 // Receive-side "Add to wallet" chip: visible only when the output token is a
