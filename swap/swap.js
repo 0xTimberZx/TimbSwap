@@ -138,8 +138,34 @@ const NATIVE_ETH = {
 const EXTRA_TOKENS = [];
 
 // Custom tokens the user imported by pasting an address (persisted per-browser).
-const CUSTOM_TOKENS_KEY = "timbswap_custom_tokens";
+// One list per network: the testnet and mainnet builds can be served from the
+// same address, so they share this browser storage, and an address imported on
+// testnet must not appear on mainnet, where the same address can hold a
+// different contract or none.
+const CUSTOM_TOKENS_KEY = "timbswap_custom_tokens_" + CHAIN_ID;
+// Before the split every list lived under one key, and only the testnet site
+// ever wrote it (no mainnet build had shipped). Testnet takes it over, merged
+// by address in case a tab still running the old page wrote it after a first
+// move; mainnet never reads it.
+const LEGACY_CUSTOM_TOKENS_KEY = "timbswap_custom_tokens";
+function migrateLegacyCustomTokens() {
+  if (CHAIN_ID !== 421614) return;
+  try {
+    const legacyRaw = localStorage.getItem(LEGACY_CUSTOM_TOKENS_KEY);
+    if (legacyRaw === null) return;
+    const list = k => { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch { return []; } };
+    const merged = list(CUSTOM_TOKENS_KEY);
+    const seen = new Set(merged.map(t => String(t && t.address).toLowerCase()));
+    for (const t of list(LEGACY_CUSTOM_TOKENS_KEY)) {
+      const k = String(t && t.address).toLowerCase();
+      if (!seen.has(k)) { seen.add(k); merged.push(t); }
+    }
+    localStorage.setItem(CUSTOM_TOKENS_KEY, JSON.stringify(merged));
+    localStorage.removeItem(LEGACY_CUSTOM_TOKENS_KEY);
+  } catch {}
+}
 function loadCustomTokens() {
+  migrateLegacyCustomTokens();
   let raw;
   try { raw = JSON.parse(localStorage.getItem(CUSTOM_TOKENS_KEY)) || []; } catch { return []; }
   // Imports saved before the XSS fix may hold unsanitised on-chain text.
