@@ -59,8 +59,9 @@ interface IPrize {
  *           - TIMBS is PRE-FUNDED likewise (the owner moves the approved
  *             budget here); `recoverTimbs` returns any unused budget.
  *
- *         DESIGN STUB — UNAUDITED. Custodies an ETH reserve and a TIMBS
- *         budget. Audit before mainnet.
+ *         AUDIT STATUS: in the light-review scope of the ETH beta audit.
+ *         Custodies an ETH reserve and a TIMBS budget; the beta deploy keeps
+ *         the TIMBS leg off (cap 0, paused) until the TIMBS launch.
  */
 contract GasFaucet is Ownable2Step, ReentrancyGuard {
     using SafeERC20 for IERC20;
