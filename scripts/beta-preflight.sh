@@ -43,7 +43,7 @@ has_code() { # label addr
 
 echo "== environment"
 for n in DEPLOYER_PRIVATE_KEY TIMBS_TOKEN_ADDR PROTOCOL_SINK_ADDR ROUTER_ADDR \
-         STAKING_ADDR WETH_ADDR USDC_ADDR WBTC_ADDR ARB_ADDR \
+         STAKING_ADDR WETH_ADDR USDC_ADDR WBTC_ADDR ARB_ADDR LINK_ADDR \
          FAUCET_DISPATCHER VRF_COORDINATOR VRF_KEY_HASH VRF_SUB_ID VRF_EXTRA_ARGS \
          EXPECT_OLD_PRIZE EXPECT_OLD_REGISTRY OLD_PRIZE_ESCROW_ADDR OLD_YIELD_VAULT_ADDR; do need "$n"; done
 [ "$fail" = 1 ] && { echo "fix the environment first (env.beta.example)"; exit 1; }
@@ -63,6 +63,7 @@ has_code WETH                   "$WETH_ADDR"
 has_code USDC                   "$USDC_ADDR"
 has_code WBTC                   "$WBTC_ADDR"
 has_code ARB                    "$ARB_ADDR"
+has_code LINK                   "$LINK_ADDR"
 has_code "old prize"            "$EXPECT_OLD_PRIZE"
 has_code "old registry"         "$EXPECT_OLD_REGISTRY"
 has_code "old entropy"          "$OLD_ENTROPY"
@@ -98,7 +99,16 @@ echo "== VRF (copied from the live entropy $OLD_ENTROPY)"
 expect_eq "coordinator" "$(call "$OLD_ENTROPY" 'coordinator()(address)')" "$VRF_COORDINATOR"
 expect_eq "keyHash"     "$(call "$OLD_ENTROPY" 'keyHash()(bytes32)')"     "$VRF_KEY_HASH"
 expect_eq "subId"       "$(call "$OLD_ENTROPY" 'subId()(uint256)')"       "$VRF_SUB_ID"
-expect_eq "extraArgs"   "$(call "$OLD_ENTROPY" 'extraArgs()(bytes)')"     "$VRF_EXTRA_ARGS"
+# VRF is billed in LINK (owner, 18 Dec): VRF_EXTRA_ARGS must be the v2.5
+# ExtraArgsV1 blob with nativePayment = false, i.e. bytes4(keccak256(
+# "VRF ExtraArgsV1")) followed by abi.encode(false). Check it against
+# Chainlink's VRFV2PlusClient. The old entropy's blob may be the native one, so a
+# difference from it is reported, not failed.
+VRF_LINK_ARGS=0x92fd13380000000000000000000000000000000000000000000000000000000000000000
+expect_eq "VRF_EXTRA_ARGS bills in LINK (nativePayment = false)" "$VRF_EXTRA_ARGS" "$VRF_LINK_ARGS"
+old_args=$(call "$OLD_ENTROPY" 'extraArgs()(bytes)')
+if [ "$(lc "$old_args")" = "$(lc "$VRF_EXTRA_ARGS")" ]; then ok "extraArgs = old entropy's"
+else info "old entropy's extraArgs $old_args differ (it may bill natively); the new entropy bills in LINK"; fi
 expect_eq "old entropy serves the old prize" "$(call "$OLD_ENTROPY" 'board()(address)')" "$EXPECT_OLD_PRIZE"
 
 echo "== keeper keys"

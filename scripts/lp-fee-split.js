@@ -8,8 +8,8 @@
 //
 // Pairs: every WETH pair on the factory the treasury's router uses, which is
 // the same factory splitLpFees checks against (TS-041). The pool fee accrues
-// on every pair (factory feeTo), so the beta's WETH/USDC, WBTC/WETH and
-// ARB/WETH all carry it, not only TIMBS/WETH.
+// on every pair (factory feeTo), so the beta's WETH/USDC, WBTC/WETH, ARB/WETH
+// and LINK/WETH all carry it, not only TIMBS/WETH.
 //
 // A pair is split when its fee LP would return at least MIN_SPLIT_ETH of WETH.
 // The fee LP is realised lazily (on the pool's next mint or burn), so most

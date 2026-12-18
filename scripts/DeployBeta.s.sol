@@ -37,7 +37,7 @@ interface IAirdropPause {
  *                  TS-052 nudge pairs, TS-055 free nudges),
  *                  GameRegistry (ETH-only switches, entrant cap),
  *                  VRFEntropy (rerequest cap, TS-005), TimbPrize, GasFaucet
- *           NEW    pairs WETH/USDC, WBTC/WETH, ARB/WETH on the new factory,
+ *           NEW    pairs WETH/USDC, WBTC/WETH, ARB/WETH, LINK/WETH on the new factory,
  *                  created empty and designated as nudge pairs. Seed them
  *                  before startGame (nudges only count once the game starts).
  *           PAUSED the Phase-1 router (ROUTER_ADDR); its swap-nudge weight is
@@ -64,7 +64,8 @@ interface IAirdropPause {
  *   ROUTER_ADDR              0x4f33df838c0d357c7f1a44ffb5ee0fc49a62b5fe (Phase-1 router; paused here)
  *   STAKING_ADDR             0xed8d6d5fe6eedcd173dbc09ef9b6474e4f155a83 (treasury ctor arg; unfunded in beta)
  *   WETH_ADDR                0x82aF49447D8a07e3bd95BD0d56f35241523fBab1
- *   USDC_ADDR / WBTC_ADDR / ARB_ADDR   the TS-052 nudge pair tokens (each vs WETH)
+ *   USDC_ADDR / WBTC_ADDR / ARB_ADDR / LINK_ADDR   the TS-052 nudge pair tokens (each vs WETH;
+ *                            copy LINK from Chainlink's docs and check it on Arbiscan)
  *   AIRDROP_ADDR             0x955e5800245164EC4DCd1da9062115bBdA132c83 (paused here; 0 to skip)
  *   SETTLER_ADDR             optional keeper EOA for settleSegment()
  *   FAUCET_DISPATCHER        fresh mainnet hot key (faucet + top-trader keepers)
@@ -72,7 +73,9 @@ interface IAirdropPause {
  *   VRF_COORDINATOR / VRF_KEY_HASH / VRF_SUB_ID / VRF_EXTRA_ARGS
  *                            copy from the live Prize VRFEntropy (0x862aa09c…):
  *                            `cast call <OLD_ENTROPY> "extraArgs()(bytes)"` etc.
- *                            Copy extraArgs VERBATIM (see GEN3 migration notes).
+ *                            Copy them VERBATIM (see GEN3 migration notes), except
+ *                            VRF_EXTRA_ARGS: the beta bills VRF in LINK, so it is the
+ *                            nativePayment = false blob (beta-preflight.sh checks it).
  *   VRF_CONFIRMATIONS / VRF_CALLBACK_GAS   optional, defaults 3 / 200000
  *   EXPECT_OLD_PRIZE         0x70e7c0c1470a5d79728cd5676940883e981365ed (must not have started)
  *   OLD_PRIZE_ESCROW_ADDR    0xa9355021cef39be7b67fb81a1c91df53fce0dd32 (balance read only)
@@ -109,7 +112,7 @@ contract DeployBeta is Script {
     struct Cfg {
         address timbs; address sink; address oldRouter; address staking; address weth; address airdrop;
         address settler; address dispatcher; address guardian;
-        address usdc; address wbtc; address arb;   // TS-052 nudge pairs (each vs WETH)
+        address usdc; address wbtc; address arb; address link;   // TS-052 nudge pairs (each vs WETH)
         address vrfCoord; bytes32 vrfKeyHash; uint256 vrfSubId; bytes vrfExtra;
         uint16 vrfConfs; uint32 vrfCbGas;
         uint256 refundWindow;                      // fix list 70
@@ -161,6 +164,7 @@ contract DeployBeta is Script {
         c.usdc      = vm.envAddress("USDC_ADDR");
         c.wbtc      = vm.envAddress("WBTC_ADDR");
         c.arb       = vm.envAddress("ARB_ADDR");
+        c.link      = vm.envAddress("LINK_ADDR");
         c.airdrop   = vm.envOr("AIRDROP_ADDR", address(0));
         c.settler   = vm.envOr("SETTLER_ADDR", address(0));
         c.dispatcher = vm.envAddress("FAUCET_DISPATCHER");
@@ -258,13 +262,15 @@ contract DeployBeta is Script {
         // ticket for everyone else (FREE_NUDGE_POOL_SPEC, decided 2026-11-14).
         r.setFreeNudgeConfig(BETA_TICKET_NUDGES, BETA_PUBLIC_PER_WALLET, c.nudgeFloor, BETA_PER_TICKET_PUBLIC);
         // TS-052: swaps earn nudges only through designated pairs. Beta list:
-        // WETH/USDC, WBTC/WETH, ARB/WETH, created here on the new factory.
+        // WETH/USDC, WBTC/WETH, ARB/WETH, LINK/WETH, created here on the new factory.
         // They start empty and are seeded before startGame; nudges cannot count
         // before then (TimbPrize.nudgeScroll is whenGameStarted). TIMBS/WETH is
         // added at TIMBS launch.
         _designateNudgePair(r, d.factory, c.weth, c.usdc);
         _designateNudgePair(r, d.factory, c.wbtc, c.weth);
         _designateNudgePair(r, d.factory, c.arb,  c.weth);
+        // LINK/WETH (owner, 18 Dec): the team buys the LINK that pays for VRF here.
+        _designateNudgePair(r, d.factory, c.link, c.weth);
         d.treasury.setRouter(address(r));
         d.factory.setRouter(address(r));
         d.eligible.registerConsumer(address(r));
@@ -343,10 +349,11 @@ contract DeployBeta is Script {
         require(d.router.treasury() == address(d.treasury),     "new router fee must go to the new treasury");
         require(d.router.protocolFeeBps() == 0,                 "router fee must be 0 (all-in 0.30%)");
         require(d.router.minNudgeAmountIn(c.weth) > 0,          "WETH nudge floor must be set (TS-009)");
-        require(d.factory.allPairsLength() == 3,                "only the three beta pairs on the new factory");
+        require(d.factory.allPairsLength() == 4,                "only the four beta pairs on the new factory");
         require(d.router.nudgePairs(d.factory.getPairAddress(c.weth, c.usdc)), "WETH/USDC must be a nudge pair (TS-052)");
         require(d.router.nudgePairs(d.factory.getPairAddress(c.wbtc, c.weth)), "WBTC/WETH must be a nudge pair (TS-052)");
         require(d.router.nudgePairs(d.factory.getPairAddress(c.arb,  c.weth)), "ARB/WETH must be a nudge pair (TS-052)");
+        require(d.router.nudgePairs(d.factory.getPairAddress(c.link, c.weth)), "LINK/WETH must be a nudge pair (TS-052)");
         require(d.router.ticketNudgesPerSeg() == BETA_TICKET_NUDGES,        "beta: 10 free nudges per ticket per segment (TS-055)");
         require(d.router.publicNudgesPerWallet() == BETA_PUBLIC_PER_WALLET, "beta: 3 public nudges per wallet (TS-055)");
         require(d.router.perTicketPublicNudges() == BETA_PER_TICKET_PUBLIC, "beta: +10 public nudges per live ticket (TS-055)");
@@ -387,14 +394,15 @@ contract DeployBeta is Script {
         console.log("Nudge pairs (empty):  WETH/USDC", d.factory.getPairAddress(c.weth, c.usdc));
         console.log("                      WBTC/WETH", d.factory.getPairAddress(c.wbtc, c.weth));
         console.log("                      ARB/WETH ", d.factory.getPairAddress(c.arb,  c.weth));
+        console.log("                      LINK/WETH", d.factory.getPairAddress(c.link, c.weth));
         console.log("==========================================");
         console.log("NEXT (dev-docs/BETA_ETH_ONLY.md, deploy checklist):");
         console.log("1. Add PrizeVRFEntropy as a consumer on VRF sub", c.vrfSubId, "; remove the old entropy");
-        console.log("2. Seed the three nudge pairs through the NEW router (seed-pools.js, SEED_PAIRS=beta,");
+        console.log("2. Seed the four nudge pairs through the NEW router (seed-pools.js, SEED_PAIRS=beta,");
         console.log("   SEED_ROUTER/SEED_FACTORY = the new addresses) and check the team holds most of each pool's LP");
         console.log("3. Send the faucet's ETH budget to the faucet itself (it pays claims from its own reserve)");
         console.log("   Fund the yield vault reserve (TimbYieldVault.fund) and seed the pot (TimbPrize.addToPot)");
-        console.log("4. Record the ten addresses and three pairs in MAINNET_ADDRESSES.md; node scripts/fill-beta-config.js --write");
+        console.log("4. Record the ten addresses and four pairs in MAINNET_ADDRESSES.md; node scripts/fill-beta-config.js --write");
         console.log("5. TimbPrize.startGame()  (opens round 1)");
         console.log("6. Keepers: settler, faucet, top-trader on the mainnet dispatcher/settler keys");
         console.log("7. Ownership: no timelock handoff until the TIMBS launch (keys stay with the team so a pause is immediate)");

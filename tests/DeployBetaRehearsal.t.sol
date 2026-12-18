@@ -50,7 +50,7 @@ contract DeployBetaRehearsalTest is Test {
     TimbSwapFactory factory;
     TimbAirdropDistributor airdrop;
     RehearsalWETH weth;
-    RehearsalERC20 usdc; RehearsalERC20 wbtc; RehearsalERC20 arb;   // TS-052 nudge pairs
+    RehearsalERC20 usdc; RehearsalERC20 wbtc; RehearsalERC20 arb; RehearsalERC20 link;   // TS-052 nudge pairs
 
     function setUp() public {
         deployer = vm.addr(KEY);
@@ -104,9 +104,11 @@ contract DeployBetaRehearsalTest is Test {
         vm.setEnv("STAKING_ADDR", vm.toString(address(game.staking())));
         vm.setEnv("WETH_ADDR", vm.toString(address(weth)));
         usdc = new RehearsalERC20("USDC"); wbtc = new RehearsalERC20("WBTC"); arb = new RehearsalERC20("ARB");
+        link = new RehearsalERC20("LINK");
         vm.setEnv("USDC_ADDR", vm.toString(address(usdc)));
         vm.setEnv("WBTC_ADDR", vm.toString(address(wbtc)));
         vm.setEnv("ARB_ADDR",  vm.toString(address(arb)));
+        vm.setEnv("LINK_ADDR", vm.toString(address(link)));
         vm.setEnv("AIRDROP_ADDR", vm.toString(address(airdrop)));
         vm.setEnv("FAUCET_DISPATCHER", vm.toString(DISPATCHER));
         vm.setEnv("EXPECT_OLD_PRIZE", vm.toString(address(game.timbPrize())));
@@ -177,14 +179,15 @@ contract DeployBetaRehearsalTest is Test {
         assertEq(newRouter.minNudgeAmountIn(address(weth)), newRouter.DEFAULT_WETH_NUDGE_FLOOR(), "WETH nudge floor");
         assertEq(newRouter.swapNudgeWeight(), router.swapNudgeWeight(), "nudge weight carried over");
 
-        // TS-052: exactly the three beta pairs, created empty on the new factory.
-        assertEq(d.factory.allPairsLength(), 3, "three pairs on the new factory");
-        address[3] memory pairs = [
+        // TS-052: exactly the four beta pairs, created empty on the new factory.
+        assertEq(d.factory.allPairsLength(), 4, "four pairs on the new factory");
+        address[4] memory pairs = [
             d.factory.getPairAddress(address(weth), address(usdc)),
             d.factory.getPairAddress(address(wbtc), address(weth)),
-            d.factory.getPairAddress(address(arb),  address(weth))
+            d.factory.getPairAddress(address(arb),  address(weth)),
+            d.factory.getPairAddress(address(link), address(weth))
         ];
-        for (uint256 i; i < 3; i++) {
+        for (uint256 i; i < 4; i++) {
             assertTrue(pairs[i] != address(0), "beta pair created");
             assertTrue(newRouter.nudgePairs(pairs[i]), "beta pair designated");
             assertEq(IERC20(pairs[i]).totalSupply(), 0, "beta pair starts empty");

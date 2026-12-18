@@ -33,7 +33,7 @@
 //   FEED_BTC_USD, FEED_ETH_USD, FEED_USDC_USD, FEED_USDT_USD, FEED_LINK_USD, FEED_ARB_USD   Chainlink
 //                            (only the tokens and feeds of the chosen pairs are read)
 //   SEED_PAIRS               "A/B,C/D" or a preset name; default "WBTC/WETH,WBTC/USDC,WETH/USDT,LINK/WETH"
-//                            presets: "beta" = WETH/USDC,WBTC/WETH,ARB/WETH (the three
+//                            presets: "beta" = WETH/USDC,WBTC/WETH,ARB/WETH,LINK/WETH (the four
 //                            nudge pairs DeployBeta creates empty on its new factory;
 //                            seed them with SEED_ROUTER/SEED_FACTORY set to the new
 //                            addresses, before startGame); "phase1" = the default
@@ -72,11 +72,11 @@ const FEEDS = {
   ARB_USD:  { env: "FEED_ARB_USD",  description: "ARB / USD" },
 };
 
-// Named pair sets for SEED_PAIRS. "beta" is exactly the three pairs DeployBeta
+// Named pair sets for SEED_PAIRS. "beta" is exactly the four pairs DeployBeta
 // creates on its new factory and designates for nudges (TS-052).
 const PRESETS = {
   phase1: "WBTC/WETH,WBTC/USDC,WETH/USDT,LINK/WETH",
-  beta:   "WETH/USDC,WBTC/WETH,ARB/WETH",
+  beta:   "WETH/USDC,WBTC/WETH,ARB/WETH,LINK/WETH",
 };
 
 const DEFAULTS = {
@@ -185,7 +185,7 @@ function selfTest() {
   eq("pairs parse",            parsePairs("wbtc/weth, LINK/WETH"), [["WBTC", "WETH"], ["LINK", "WETH"]]);
   throws("unknown token rejected", () => parsePairs("WBTC/DOGE"));
   throws("same token rejected",    () => parsePairs("WETH/WETH"));
-  eq("beta preset",            parsePairs("beta"), [["WETH", "USDC"], ["WBTC", "WETH"], ["ARB", "WETH"]]);
+  eq("beta preset",            parsePairs("beta"), [["WETH", "USDC"], ["WBTC", "WETH"], ["ARB", "WETH"], ["LINK", "WETH"]]);
   eq("preset is case-blind",   parsePairs(" Beta "), parsePairs("beta"));
   eq("phase1 preset = default", parsePairs("phase1"), parsePairs(DEFAULTS.pairs));
   eq("ARB pair parses",        parsePairs("arb/weth"), [["ARB", "WETH"]]);
